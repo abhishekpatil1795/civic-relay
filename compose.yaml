@@ -33,6 +33,12 @@ services:
       retries: 30
   web:
     <<: *app
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=4).close()"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+      start_period: 10s
     ports: ["127.0.0.1:3000:3000"]
   worker:
     <<: *app
