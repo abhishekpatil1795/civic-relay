@@ -14,5 +14,14 @@ jobs:
       - run: docker compose exec -T web python -m pytest -q -p no:cacheprovider
       - run: docker compose exec -T web python benchmark.py
       - run: docker compose exec -T web python demo.py
+      - name: Check staff and citizen flows in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-env"
+          source "$RUNNER_TEMP/browser-env/bin/activate"
+          python -m pip install playwright==1.62.0
+          set -a
+          source .env
+          CHROMIUM="$(command -v google-chrome)"
+          python browser_check.py
       - if: always()
         run: docker compose down -v

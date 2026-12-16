@@ -9,356 +9,59 @@
   <script defer src="/static/leaflet/leaflet.js"></script>
   <script defer src="/static/receipt.js"></script>
   <script defer src="/static/map.js"></script>
-  <style>
-    #map {height: min(45vh,420px); isolation:isolate}
-    #mapInfo{padding:10px 20px}
-    #map .pin{display:grid;place-items:center;color:white;background:#126b61;border-radius:50%;border:2px solid white;font-weight:bold}
-    #map .critical{background:#c03445}
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #f5f6f8;
-      color: #192542;
-      font:
-        14px/1.5 Arial,
-        "Noto Sans Devanagari",
-        sans-serif;
-    }
-    header {
-      background: #14203d;
-      color: white;
-    }
-    nav,
-    main {
-      max-width: 1290px;
-      margin: auto;
-      padding: 0 4%;
-    }
-    nav,
-    .row,
-    .bar {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-    }
-    nav {
-      height: 74px;
-    }
-    nav b {
-      font-size: 21px;
-      letter-spacing: -0.7px;
-    }
-    nav span {
-      color: #bac4df;
-    }
-    svg {
-      width: 35px;
-    }
-    .grow {
-      flex: 1;
-    }
-    main {
-      padding-top: 36px;
-    }
-    h1,
-    h2,
-    p {
-      margin: 0;
-    }
-    h1 {
-      font-size: 32px;
-      letter-spacing: -1px;
-    }
-    small,
-    p {
-      color: #64718b;
-    }
-    small,
-    th {
-      font-size: 11px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-    button,
-    input,
-    textarea,
-    select {
-      font: inherit;
-      color: inherit;
-      border: 1px solid #dae0eb;
-      background: white;
-      border-radius: 8px;
-      padding: 10px 14px;
-      max-width: 100%;
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-    }
-    button:hover {
-      filter: brightness(0.94);
-    }
-    .primary {
-      background: #4941d8;
-      color: white;
-      border: 1px solid #4941d8;
-    }
-    nav button {
-      color: #d7def2;
-      border-color: #43506b;
-      background: transparent;
-      padding: 6px 12px;
-    }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin: 26px 0;
-    }
-    .card,
-    .panel,
-    form,
-    dialog {
-      background: white;
-      border: 1px solid #dfe4ed;
-      border-radius: 14px;
-      box-shadow: 0 2px 4px #16285a05;
-    }
-    .card {
-      padding: 18px 22px;
-    }
-    .card strong {
-      display: block;
-      font-size: 32px;
-      line-height: 1.2;
-      margin-top: 8px;
-    }
-    .card i {
-      font-style: normal;
-      float: right;
-      background: var(--bg);
-      color: var(--fg);
-      width: 40px;
-      text-align: center;
-      line-height: 40px;
-      border-radius: 12px;
-      font-size: 21px;
-    }
-    .bar {
-      padding: 16px 20px;
-      flex-wrap: wrap;
-    }
-    h2 {
-      font-size: 18px;
-      letter-spacing: -0.3px;
-    }
-    .scroll {
-      overflow: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      white-space: nowrap;
-    }
-    th,
-    td {
-      padding: 15px;
-      border-top: 1px solid #e8ebf1;
-    }
-    th {
-      background: #fafbfd;
-      color: #68758d;
-      padding-block: 11px;
-    }
-    td:first-child,
-    th:first-child {
-      padding-left: 22px;
-    }
-    td:first-child {
-      font: 13px monospace;
-      color: #66728a;
-    }
-    tbody tr {
-      cursor: pointer;
-    }
-    tbody tr:hover {
-      background: #f7f8ff;
-    }
-    td:nth-child(2) {
-      max-width: 330px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-weight: 500;
-    }
-    em {
-      font: 10px Arial;
-      color: #6a7286;
-      border: 1px solid #dce1ea;
-      border-radius: 4px;
-      padding: 2px 4px;
-      margin-right: 8px;
-    }
-    mark {
-      display: inline-block;
-      background: #e9edf5;
-      color: #455475;
-      border-radius: 15px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .Review {
-      background: #fff2d6;
-      color: #925304;
-    }
-    .Assigned {
-      background: #e9ecff;
-      color: #4539c4;
-    }
-    .Resolved {
-      background: #def6ee;
-      color: #08755e;
-    }
-    .High,
-    .Failed,
-    #error {
-      color: #be354b;
-    }
-    .High {
-      font-weight: bold;
-    }
-    .Routine {
-      color: #65728c;
-    }
-    td:last-child {
-      color: #6558e0;
-    }
-    form,
-    dialog {
-      padding: 28px;
-      width: min(94%, 500px);
-      color: inherit;
-    }
-    form {
-      margin: 12vh auto;
-    }
-    dialog::backdrop {
-      background: #14203d66;
-    }
-    dialog p {
-      margin: 12px 0;
-      overflow-wrap: anywhere;
-    }
-    label {
-      display: block;
-      margin: 14px 0;
-    }
-    label input:not([type="checkbox"]),
-    textarea,
-    label select {
-      width: 100%;
-      margin-top: 5px;
-    }
-    #error {
-      position: fixed;
-      bottom: 16px;
-      left: 10%;
-      background: white;
-    }
-    summary {
-      cursor: pointer;
-    }
-    article {
-      padding: 12px;
-      background: #f6f7fa;
-      border-radius: 8px;
-      flex: 1;
-      min-width: 0;
-    }
-    article p {
-      color: #233050;
-    }
-    .pair {
-      align-items: stretch;
-    }
-    footer {
-      padding: 15px 0;
-      color: #738098;
-      font-size: 12px;
-    }
-    @media (max-width: 740px) {
-      .cards {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .card {
-        padding: 12px;
-      }
-      .card i,
-      nav span {
-        display: none;
-      }
-      h1 {
-        font-size: 24px;
-      }
-      .bar {
-        gap: 6px;
-        padding: 12px;
-      }
-      .bar input {
-        width: 100%;
-      }
-      .bar h2 {
-        width: 100%;
-      }
-      .row {
-        flex-wrap: wrap;
-      }
-      .pair {
-        display: block;
-      }
-    }
-  </style>
-  <header>
-    <nav>
-      <svg viewBox="0 0 40 40">
-        <rect width="40" height="40" rx="12" fill="#6961ff" />
-        <path
-          d="M10 13h19l-6-6m7 20H11l6 6"
-          stroke="white"
-          stroke-width="3.4"
-          stroke-linejoin="round"
-          fill="none"
-        />
-        <circle cx="20" cy="20" r="3" fill="#8df6d5" /></svg
-      ><b>Civic Relay</b><span> / &nbsp; Operations</span>
-      <div class="grow"></div>
-      <div id="role"></div>
-      <button hidden id="logout" onclick="logout()">Sign out</button>
-    </nav>
-  </header>
-  <form id="login">
-    <h1>Staff sign in</h1>
-    <p>Enter your personal credentials.</p>
-    <label>Username<input id="username" required autocomplete="username" /></label><label>Personal access key<input required id="token" type="password" autocomplete="current-password" /></label
-    ><button class="primary">Open dashboard →</button>
-    <p id="invalid"></p>
-  </form>
-  <form id="trackingForm">
-    <h2>Track a complaint</h2>
-    <label>Tracking code<input id="trackingCode" required maxlength="36" autocomplete="off"></label>
-    <button type="submit">Check status</button>
-    <p role="status" id="trackingResult"></p>
-  </form>
+<link rel="icon" href="/static/mark.svg">
+<link rel="stylesheet" href="/static/desk.css">
+<body>
+<div id="portal">
+  <section class="scene">
+    <div class="brand"><img src="/static/mark.svg" alt="">Civic Relay</div>
+    <div class="welcome">
+      <h1>City services,<br>closer to home.</h1>
+      <p>English <span>·</span> हिन्दी <span>·</span> मराठी</p>
+    </div>
+    <img class="city" src="/static/city.svg" alt="">
+  </section>
+  <div class="access">
+    <div class="accessBody">
+      <div class="switch">
+        <button id="loginTab" aria-pressed="true" onclick="switchMode(false)">Staff sign in</button>
+        <button id="trackTab" aria-pressed="false" onclick="switchMode(true)">Track complaint</button>
+      </div>
+      <form id="login">
+        <h2>Welcome back</h2>
+        <p>Sign in to manage your city's complaints.</p>
+        <label>Username<input id="username" required autocomplete="username" placeholder="Enter your username"></label>
+        <label>Personal access key
+          <span class="password"><input id="token" required type="password" autocomplete="current-password" placeholder="Enter your access key">
+          <button type="button" onclick="toggleSecret(this)">Show</button></span>
+        </label>
+        <p role="alert" id="invalid"></p>
+        <button type="submit" class="primary">Open dashboard <span>→</span></button>
+        <details><summary>Need help signing in?</summary>Ask your administrator for your individual username and key. Residents can use Track complaint without a staff account.</details>
+      </form>
+      <form hidden id="trackingForm">
+        <h2>Track a complaint</h2>
+        <p>Enter the private code from your receipt. No account needed.</p>
+        <label>Tracking code<input id="trackingCode" required maxlength="36" autocomplete="off" placeholder="Paste your tracking code"></label>
+        <button class="primary" type="submit">Check status <span>→</span></button>
+        <p role="status" id="trackingResult"></p>
+        <details><summary>Where is my code?</summary>Ask the staff member who submitted your complaint for the 36-character code on your receipt.</details>
+      </form>
+    </div>
+    <div class="notice">For emergencies, contact local emergency services directly.</div>
+  </div>
+</div>
+<header id="staffBar" hidden>
+  <nav><div class="brand"><img src="/static/mark.svg" alt="">Civic Relay</div>
+    <span class="divider"></span><span class="workspace">Operations</span><span class="grow"></span>
+    <span id="role"></span><button id="logout" onclick="logout()">Sign out</button>
+  </nav>
+</header>
   <main hidden id="desk">
     <div class="row">
       <div class="grow">
         <h1>Complaint desk</h1>
-        <p>Track incoming reports and review triage decisions.</p>
+        <p>Review incoming reports and track resolution deadlines.</p>
       </div>
       <button id="mapToggle" aria-expanded="false" aria-controls="mapPanel" onclick="toggleMap()">Map view</button>
       <button id="add" class="primary" onclick="createCase()">
@@ -432,7 +135,7 @@
       </button>
     </footer>
   </main>
-  <dialog id="modal"></dialog>
+  <dialog aria-labelledby="modalTitle" id="modal"></dialog>
   <div role="alert" id="error"></div>
   <script>
     const $ = (id) => document.getElementById(id),
@@ -457,6 +160,10 @@
         body: JSON.stringify(data),
         signal: AbortSignal.timeout(12000),
       });
+      if(r.status===401 && !$("desk").hidden){
+        location.reload();
+        throw Error("Session expired. Sign in again.");
+      }
       if (!r.ok)
         throw Error(
           {
@@ -472,8 +179,24 @@
       const target = $("modal").open ? $("modalError") : $("error");
       target.textContent = e.reason.message || "Request failed. Try again.";
     };
+    function switchMode(track) {
+      $("login").hidden = track;
+      $("trackingForm").hidden = !track;
+      $("loginTab").setAttribute("aria-pressed", String(!track));
+      $("trackTab").setAttribute("aria-pressed", String(track));
+      $(track ? "trackingCode" : "username").focus();
+    }
+    function toggleSecret(button){
+      const field=$("token");
+      field.type=field.type==="password"?"text":"password";
+      button.textContent=field.type==="password"?"Show":"Hide";
+    }
+    if (location.hash==="#track") switchMode(true);
     $("login").onsubmit = async (e) => {
       e.preventDefault();
+      const signIn=$("login").querySelector(".primary");
+      signIn.disabled=true;
+      $("invalid").textContent="Signing in…";
       try {
         const response = await fetch("/login", {method:"POST",headers:{"Content-Type":"application/json"},
           body: JSON.stringify({username:$("username").value.trim(),key:$("token").value.trim()}),signal:AbortSignal.timeout(10000)});
@@ -483,9 +206,12 @@
       } catch (err) {
         $("invalid").textContent = err.message;
         return;
+      } finally {
+        signIn.disabled=false;
       }
       $("token").value = "";
-      $("trackingForm").hidden = $("login").hidden = true;
+      $("portal").hidden = true;
+      $("staffBar").hidden = false;
       $("logout").hidden = $("desk").hidden = false;
       setInterval(
         () =>
@@ -562,21 +288,23 @@
     function draw(counts) {
       receivedAt = performance.now();
       $("stats").innerHTML = [
-        ["Total reports", "▤", "#eeecff", "#594ae0", counts.total],
-        ["Needs review", "◎", "#fff2d6", "#ae6414", counts.review],
-        ["High urgency", "!", "#ffeaee", "#c93756", counts.high],
-        ["Resolved", "✓", "#daf7eb", "#097760", counts.resolved],
+        ["Total reports", "M5 3h14v18H5zM9 8h6M9 12h6M9 16h4", "#e1f2ef", "#00695e", counts.total],
+        ["Needs review", "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0", "#fff2d6", "#ae6414", counts.review],
+        ["High urgency", "M12 3l10 17H2zM12 10v4m0 3h.01", "#ffeaee", "#c93756", counts.high],
+        ["Resolved", "M8 12l3 3 6-7M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0", "#daf7eb", "#097760", counts.resolved],
       ].map(([name, icon, b, f, count]) =>
-        `<div class="card"><i style="--bg:${b};--fg:${f}">${icon}</i><small>${name}</small><strong>${count}</strong></div>`,
+        `<div class="card"><i style="--bg:${b};--fg:${f}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg></i><small>${name}</small><strong>${count}</strong></div>`,
       ).join("");
       const list = items;
+      const focused = document.activeElement.dataset.caseId;
       $("rows").innerHTML =
         list
           .map(
             (x, index) =>
-              `<tr data-index="${index}" tabindex="0" onclick="show(${x.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><td>#${x.id}</td><td>${x.sample ? "<em>SAMPLE</em>" : ""}${esc(x.text)}</td><td>${lang[x.lang]}</td><td>${x.category || "—"}</td><td class="${x.urgency}">${x.urgency || "—"}</td><td><mark class="${x.status}">● &nbsp;${x.status}</mark></td><td class="age"></td><td class="sla"></td><td>→</td></tr>`,
+              `<tr data-case-id="${x.id}" data-index="${index}" tabindex="0" onclick="show(${x.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><td>#${x.id}</td><td>${x.sample ? "<em>SAMPLE</em>" : ""}${esc(x.text)}</td><td>${lang[x.lang]}</td><td>${x.category || "—"}</td><td class="${x.urgency}">${x.urgency || "—"}</td><td><mark class="${x.status}">● &nbsp;${x.status}</mark></td><td class="age"></td><td class="sla"></td><td>→</td></tr>`,
           )
-          .join("") || '<tr><td colspan="9">No matching complaints</td></tr>';
+          .join("") || '<tr><td colspan="9">No matching complaints. Try a different search or clear your filters.</td></tr>';
+      if (focused) document.querySelector(`[data-case-id="${focused}"]`)?.focus({preventScroll:true});
       updateTimers();
       $("count").textContent =
         list.length +
@@ -584,21 +312,24 @@
         counts.total +
         " matching reports · Updates every 8 seconds";
     }
+    $("modal").addEventListener("cancel",event=>{
+      if($("submitReport")?.disabled) event.preventDefault();
+    });
     function openBox(title, body) {
       $("modal").innerHTML =
-        `<div class="row"><h2 class="grow">${title}</h2><button onclick="$('modal').close()">Close</button></div><p role="alert" id="modalError"></p>` +
+        `<div class="row"><h2 id="modalTitle" class="grow">${title}</h2><button id="dismiss" onclick="$('modal').close()">Close</button></div><p role="alert" id="modalError"></p>` +
         body;
       $("modal").showModal();
     }
     function choices(id, label, options, value) {
-      return `<label>${label}<select id="${id}">${options.map((k) => `<option ${k === value ? "selected" : ""}>${k}</option>`).join("")}</select></label>`;
+      return `<label>${label}<select id="${id}">${options.map((k) => `<option value="${k}" ${k === value ? "selected" : ""}>${id==="lang"?lang[k]:k}</option>`).join("")}</select></label>`;
     }
     let draft;
     function createCase() {
       draft = null;
       openBox(
         "New complaint",
-        `<label>Complaint<textarea id="text" rows="4" maxlength="1500"></textarea></label>${choices("lang", "Language", ["en", "hi", "mr"])}<button type="button" onclick="locate(this)">Use my location</button><p role="status" id="geoStatus"></p><div class="row"><label class="grow">Latitude<input type="number" id="lat"></label><label class="grow">Longitude<input type="number" id="lon"></label></div>${photoInput()}<label><input type="checkbox" id="sample"> Sample data</label><button class="primary" id="submitReport" onclick="send()">Submit report</button>`,
+        `<label>Complaint<textarea id="text" rows="4" maxlength="1500"></textarea></label>${choices("lang", "Language", ["en", "hi", "mr"])}<button type="button" onclick="locate(this)">Use my location</button><p role="status" id="geoStatus"></p><div class="row"><label class="grow">Latitude<input type="number" id="lat" step="any"></label><label class="grow">Longitude<input type="number" id="lon" step="any"></label></div>${photoInput()}<label><input type="checkbox" id="sample"> Sample data</label><button class="primary" id="submitReport" onclick="send()">Submit report</button>`,
       );
     }
     async function send() {
@@ -612,11 +343,15 @@
         lon: $("lon").valueAsNumber,
         sample: $("sample").checked,
       };
+      if(payload.text.trim().length < 4) throw Error("Enter at least four characters describing the problem.");
+      if(!Number.isFinite(payload.lat) || !Number.isFinite(payload.lon) || Math.abs(payload.lat)>90 || Math.abs(payload.lon)>180)
+        throw Error("Enter latitude from −90 to 90 and longitude from −180 to 180, or use your location.");
       const file=$("photo").files[0];
       checkPhoto(file);
       const body = JSON.stringify(payload);
       if (draft?.body !== body) draft = {body, key: crypto.randomUUID()};
-      button.disabled = true;
+      const dismiss=$("dismiss");
+      dismiss.disabled=button.disabled = true;
       button.textContent = "Submitting…";
       try {
         const saved = await api("", "POST", payload, draft.key);
@@ -629,7 +364,7 @@
         $("modal").close();
         openBox("Report #"+saved.id+" received", `<p>Share this private tracking code with the person who reported the issue.</p><label>Tracking code<input id="receipt" readonly onclick="this.select()" value="${saved.tracking_id}"></label><button onclick="navigator.clipboard.writeText($('receipt').value).then(()=>this.textContent='Copied')">Copy code</button><p role="status">${esc(message)}</p>`);
       } finally {
-        button.disabled = false;
+        dismiss.disabled=button.disabled = false;
         button.textContent = "Submit report";
       }
       page = [];
@@ -664,7 +399,7 @@
           x.events
             .map(
               (e) =>
-                `<p>${new Date(e.at).toLocaleString()} · ${e.actor} → ${e.action}<br>${esc(JSON.stringify(e.details))}</p>`,
+                `<article><small>${new Date(e.at).toLocaleString()}</small><p>${esc(e.actor)} · ${esc(e.action)}</p>${Object.entries(e.details).filter(([k,v])=>v!=null && k!=="before").map(([k,v])=>esc(k)+" · "+esc(v)).join(" &nbsp; ")}${e.details.before?"<br>Previously · "+esc([e.details.before.status,e.details.before.category,e.details.before.urgency].filter(Boolean).join(" · ")):""}</article>`,
             )
             .join("") +
           "</details>";
@@ -681,4 +416,4 @@
       await refresh();
     }
   </script>
-</html>
+</body></html>

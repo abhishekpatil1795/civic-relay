@@ -15,6 +15,8 @@
 
 </div>
 
+[Staff sign-in and citizen tracking](docs/entry.png) · [Mobile queue](docs/mobile.png) · [Map, photo and receipt walkthrough](docs/demo.md#map-and-citizen-receipt)
+
 ![Reviewer dashboard showing twelve synthetic complaints in three languages](docs/dashboard.png)
 
 A resident reports a leaking pipe in English. Another reports the same leak in Hindi 22 metres away. Civic Relay places their reports side by side so a reviewer can confirm the match, correct the priority, or assign separate cases.
@@ -41,7 +43,7 @@ Open [the dashboard](http://localhost:3000) and sign in as `demo-reviewer` with 
 | Reviewer | ✓ | ✓ | ✓ | ✓ |
 | Auditor | | ✓ | ✓ | |
 
-These are internal staff roles. Tokens stay in browser memory until reload. Every role can read descriptions and coordinates.
+These are internal staff roles. Configure individual accounts using the [staff identity guide](docs/deploy.md#staff-identity). Citizens use Track complaint with a private receipt code, without a staff account. Tokens stay in browser memory until reload. Every role can read descriptions and coordinates.
 
 ## Measured results
 
