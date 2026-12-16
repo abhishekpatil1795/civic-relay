@@ -4,6 +4,7 @@
 
 **One complaint desk for English · हिन्दी · मराठी**
 
+[![Verify](https://github.com/abhishekpatil1795/civic-relay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abhishekpatil1795/civic-relay/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.12-263554?style=flat-square&logo=python)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-API-087965?style=flat-square&logo=fastapi)](/api.py)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-315580?style=flat-square&logo=postgresql)
