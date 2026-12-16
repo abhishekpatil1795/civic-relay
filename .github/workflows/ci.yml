@@ -1,0 +1,18 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh setup.sh
+      - run: docker compose build web
+      - run: docker compose up -d --wait --no-build
+      - run: docker compose exec -T web python -m pytest -q -p no:cacheprovider
+      - run: docker compose exec -T web python benchmark.py
+      - run: docker compose exec -T web python demo.py
+      - if: always()
+        run: docker compose down -v

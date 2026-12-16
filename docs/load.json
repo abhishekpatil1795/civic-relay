@@ -1,0 +1,8 @@
+{
+  "concurrency": 6,
+  "success": 36,
+  "errors": 0,
+  "throughput_per_s": 1.4,
+  "median_ms": 3581.6,
+  "p95_ms": 6820.6
+}

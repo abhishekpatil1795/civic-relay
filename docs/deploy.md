@@ -1,0 +1,46 @@
+# Deployment guide
+
+## Single host
+
+Use the [quick start](../README.md#quick-start) on a Docker host. Only port 3000 is bound to loopback. The database uses a named volume. Use `docker compose down` to stop while retaining data. Keep the original database password in the host secret store. Changing it in the environment alone will not rotate a password on an existing PostgreSQL volume.
+
+For an internal deployment, put a TLS reverse proxy in front of the web service, restrict network access, limit request sizes and rates, and set request timeouts. Keep PostgreSQL and Redis private. Never expose the dashboard to residents with shared staff tokens.
+
+For build networks using a private certificate authority, pass the trusted PEM bundle at build time. The mount is ephemeral.
+
+```sh
+docker build --secret id=ca_bundle,src="$SSL_CERT_FILE" -t civic-relay:local .
+docker compose up -d --no-build
+```
+
+## Render with managed PostgreSQL and Redis
+
+1. Create a dedicated PostgreSQL database on Neon or Supabase and a Redis-compatible service with native TCP, password authentication and blocking list operations. Use direct PostgreSQL connections with TLS. For Supabase select a private schema outside exposed API schemas and restrict access. The bootstrap role needs permission to create tables and indexes.
+2. Connect the repository to a Render Docker web service using the root Dockerfile. Keep its default command. It binds to the injected PORT. Use `/health` to check database connectivity.
+3. Create a background worker from the same commit. Set the Docker command to `python worker.py`. Start with one replica. Both services bootstrap the schema under a transaction lock.
+4. Set the environment variables below in service settings. Generate independent staff tokens with `openssl rand -hex 32`. Do not upload a local environment file. Use the provider's TLS connection strings.
+5. Check the web health endpoint, then sign in and submit a labelled sample. Confirm the state changes from Queued and an audit event appears. A healthy web service alone cannot prove the worker is running.
+6. Review current [Render free tier limits](https://render.com/docs/free) and [worker pricing](https://render.com/docs/background-workers) before provisioning. Budget for an always-on worker. Free web services may sleep and free databases may have quotas. The local Compose setup needs no paid service.
+
+| Variable | Web | Worker | Purpose |
+|---|---|---|---|
+| DATABASE_URL | yes | yes | PostgreSQL URI with credentials |
+| REDIS_URL | yes | yes | Redis URI, preferably rediss over TLS |
+| REPORTER_TOKEN | yes | no | Intake and status |
+| REVIEWER_TOKEN | yes | no | Decisions and history |
+| AUDITOR_TOKEN | yes | no | Read-only inspection |
+| PORT | optional | no | Defaults to 3000 |
+
+Compose builds the two URLs from DB_PASSWORD and CACHE_PASSWORD. BASE_URL overrides the local endpoint for the demo and load scripts. Only use trusted hosts as these clients send an access token.
+
+## Verify and recover
+
+- Watch `docker compose logs -f web worker`. Application events contain case IDs and error classes. Keep complaint text, coordinates and credentials out of infrastructure logs.
+- PostgreSQL connections time out after 5 seconds, statements after 5 seconds and lock waits after 2 seconds. Redis uses a 2-second connection timeout and 3-second socket timeout. The worker wakes every second when idle. During dependency errors it waits 2 seconds before polling again.
+- The local classifier operates on bounded input. Processing failures retry after 2 and 4 seconds, then become Failed. Database errors roll back the claim. Check the oldest queued case and Failed counts in addition to health.
+- Back up PostgreSQL before releases, test restoration separately, and retain the previous image for rollback. Schema creation only handles initial setup. Plan migrations separately for future changes.
+- CI uses disposable Compose services. Integration tests isolate records in a random PostgreSQL schema and mock provider calls. Pure model tests run the local functions offline.
+
+## API references
+
+[FastAPI security](https://fastapi.tiangolo.com/reference/security/) · [Psycopg connection contexts](https://www.psycopg.org/psycopg3/docs/basic/usage.html) · [Redis connection options](https://redis.readthedocs.io/en/stable/connections.html) · [PostgreSQL row locking](https://www.postgresql.org/docs/current/sql-select.html)

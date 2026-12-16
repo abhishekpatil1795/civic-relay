@@ -1,0 +1,120 @@
+import os
+import uuid
+from unittest.mock import Mock
+
+import pytest
+import redis
+from fastapi.testclient import TestClient
+
+from api import app
+from store import cache, db
+from worker import process
+
+item = dict(text="Broken streetlight", lang="en", lat=18.5, lon=73.9, sample=True)
+decision = dict(category="Power", urgency="High", status="Assigned")
+
+
+def headers(role="reviewer"):
+    return {"Authorization": "Bearer " + os.environ[role.upper() + "_TOKEN"]}
+
+
+@pytest.fixture
+def client(monkeypatch):
+    schema = "test_" + uuid.uuid4().hex
+    with db() as c:
+        c.execute(f"CREATE SCHEMA {schema}")
+    try:
+        monkeypatch.setenv("PGOPTIONS", "-c search_path=" + schema)
+        with TestClient(app) as test:
+            yield test
+    finally:
+        with db() as c:
+            c.execute(f"DROP SCHEMA {schema} CASCADE")
+
+
+def fake(confidence=0.3):
+    return Mock(
+        return_value=dict(
+            embedding=[1.0, 0.0],
+            confidence=confidence,
+            category="Power",
+            urgency="Routine",
+        )
+    )
+
+
+def test_permissions(client):
+    assert client.get("/cases").status_code == 401
+    assert (
+        client.post("/cases", headers=headers("auditor"), json=item).status_code == 403
+    )
+    for bad in [
+        dict(lat=91),
+        dict(lang="fr"),
+        dict(text="     "),
+        dict(status="Resolved"),
+    ]:
+        assert (
+            client.post("/cases", headers=headers(), json=item | bad).status_code == 422
+        )
+    assert (
+        client.patch("/cases/1", headers=headers("reporter"), json=decision).status_code
+        == 403
+    )
+    assert client.get("/cases/1", headers=headers()).status_code == 404
+
+
+def test_review(client):
+    assert cache.ping()
+    assert (
+        client.post("/cases", headers=headers("reporter"), json=item).status_code == 202
+    )
+    assert process(fake())
+    path = "/cases/1"
+    assert client.get(path, headers=headers()).json()["status"] == "Review"
+    assert "events" not in client.get(path, headers=headers("reporter")).json()
+    assert (
+        client.patch(
+            path, headers=headers(), json=decision | dict(status="Duplicate")
+        ).status_code
+        == 409
+    )
+    for status in ["Assigned", "Resolved"]:
+        assert (
+            client.patch(
+                path, headers=headers(), json=decision | dict(status=status)
+            ).status_code
+            == 200
+        )
+    assert [
+        e["action"]
+        for e in client.get(path, headers=headers("auditor")).json()["events"]
+    ] == ["Queued", "Review", "Assigned", "Resolved"]
+
+
+def test_duplicates(client):
+    for change in [{}, {}, dict(sample=False), dict(lat=19)]:
+        client.post("/cases", headers=headers(), json=item | change).raise_for_status()
+        assert process(fake(0.9))
+    rows = client.get("/cases", headers=headers()).json()["items"]
+    assert [x["candidate"] for x in rows] == [None, None, 1, None]
+    assert (
+        client.patch(
+            "/cases/2", headers=headers(), json=decision | dict(status="Duplicate")
+        ).status_code
+        == 200
+    )
+
+
+def test_outage(client, monkeypatch):
+    monkeypatch.setattr(cache, "lpush", Mock(side_effect=redis.ConnectionError()))
+    assert client.post("/cases", headers=headers(), json=item).status_code == 202
+    provider = Mock(side_effect=TimeoutError)
+    for _ in range(3):
+        with db() as c:
+            c.execute("UPDATE cases SET available=now()")
+        assert process(provider)
+    assert not process(provider)
+    assert provider.call_count == 3
+    assert client.get("/cases/1", headers=headers()).json()["status"] == "Failed"
+    assert client.patch("/cases/1", headers=headers(), json=decision).status_code == 200

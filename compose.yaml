@@ -1,0 +1,41 @@
+x-app: &app
+  build: .
+  image: civic-relay:local
+  environment:
+    DATABASE_URL: postgresql://relay:${DB_PASSWORD:?}@db/relay
+    REDIS_URL: redis://:${CACHE_PASSWORD:?}@cache:6379/0
+    REPORTER_TOKEN: ${REPORTER_TOKEN:?}
+    REVIEWER_TOKEN: ${REVIEWER_TOKEN:?}
+    AUDITOR_TOKEN: ${AUDITOR_TOKEN:?}
+  depends_on:
+    db: {condition: service_healthy}
+    cache: {condition: service_healthy}
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "relay"]
+      interval: 2s
+      retries: 30
+  cache:
+    image: redis:7-alpine
+    environment:
+      PASS: ${CACHE_PASSWORD:?}
+    command: ["sh","-c","exec redis-server --requirepass $$PASS"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$PASS redis-cli ping | grep PONG"]
+      interval: 2s
+      retries: 30
+  web:
+    <<: *app
+    ports: ["127.0.0.1:3000:3000"]
+  worker:
+    <<: *app
+    command: python worker.py
+volumes:
+  data:

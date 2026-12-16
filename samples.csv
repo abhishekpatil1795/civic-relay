@@ -1,0 +1,13 @@
+incident,category,urgency,en,hi,mr
+1,Water,Routine,Water leaking from pipe near the library,पुस्तकालय के पास पाइप से पानी लीक है,वाचनालयाजवळ पाईपमधून पाणी गळते
+2,Water,High,Hospital taps have run dry,अस्पताल में पानी नहीं आ रहा,रुग्णालयात पाणीपुरवठा बंद आहे
+3,Waste,Routine,Trash bin full outside the market,बाजार के बाहर कूड़े का ढेर है,बाजाराजवळ कचरापेटी भरली आहे
+4,Waste,High,Sewage flooding the school entrance,स्कूल के गेट पर नाली की बाढ़ आ गई,शाळेच्या दारात सांडपाण्याचा पूर आला
+5,Roads,High,Cyclist injured by pothole at the junction,चौराहे पर गड्ढे से हादसा हुआ,चौकात खड्ड्यामुळे सायकलस्वार जखमी
+6,Roads,Routine,Tree has fallen across the side street,गली में पेड़ गिर गया,गल्लीत झाड पडले आहे
+7,Power,Routine,Streetlight out beside the park,बगीचे की बत्ती नहीं जलती,उद्यानाजवळ पथदिवा बंद
+8,Power,High,Live wire throwing sparks at bus stop,बस स्टॉप के तार से चिंगारी निकल रही है,बस थांब्यावर तारेतून ठिणग्या पडतात
+9,Power,Routine,Blackout in the west block,पश्चिम भाग में बिजली गुल है,पश्चिम भागात वीज गेली आहे
+10,Water,Routine,Another leaking pipe behind the library,पुस्तकालय के पीछे नल से पानी टपकता है,वाचनालयामागे नळाला गळती आहे
+11,Waste,Routine,Refuse uncollected by the depot,डिपो के पास कचरा नहीं उठाया,डेपोजवळ कचरा उचलला नाही
+12,Roads,High,Ambulance stuck in deep road hole,सड़क के गड्ढे में एम्बुलेंस फंसी,रस्त्यावर खड्ड्यात रुग्णवाहिका अडकली

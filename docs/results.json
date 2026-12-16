@@ -1,0 +1,54 @@
+{
+  "local": {
+    "correct_of_12": {
+      "en": {
+        "category": 11,
+        "urgency": 11,
+        "missed_high": 1
+      },
+      "hi": {
+        "category": 12,
+        "urgency": 11,
+        "missed_high": 1
+      },
+      "mr": {
+        "category": 12,
+        "urgency": 11,
+        "missed_high": 1
+      }
+    },
+    "pairs": 630,
+    "tp": 34,
+    "fp": 15,
+    "fn": 2,
+    "precision": 0.6939,
+    "recall": 0.9444,
+    "median_ms_per_report": 1.6306
+  },
+  "keyword": {
+    "correct_of_12": {
+      "en": {
+        "category": 2,
+        "urgency": 7,
+        "missed_high": 5
+      },
+      "hi": {
+        "category": 6,
+        "urgency": 7,
+        "missed_high": 5
+      },
+      "mr": {
+        "category": 5,
+        "urgency": 7,
+        "missed_high": 5
+      }
+    },
+    "pairs": 630,
+    "tp": 7,
+    "fp": 13,
+    "fn": 29,
+    "precision": 0.35,
+    "recall": 0.1944,
+    "median_ms_per_report": 0.0496
+  }
+}
