@@ -47,3 +47,36 @@ def test_boundary():
 )
 def test_emergency_urgency(text):
     assert classify(text)["urgency"] == "High"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "आगे कचरा है",
+        "काम पूरा हुआ",
+        "no danger",
+        "No immediate danger.",
+        "There is no gas leak",
+        "कोई खतरा नहीं है",
+        "आग नाही",
+        "fireplace broken",
+    ],
+)
+def test_routine_context(text):
+    assert classify(text)["urgency"] == "Routine"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "आग लगी है।",
+        "नदीला पूर आला",
+        "No danger here, but a child is drowning",
+        "आग नहीं है, बच्चा बेहोश है",
+        "गॅस गळती नाही पण व्यक्ती बेशुद्ध आहे",
+        "No water at hospital",
+        "रुग्णालयात पाणी नाही",
+    ],
+)
+def test_separate_emergency(text):
+    assert classify(text)["urgency"] == "High"

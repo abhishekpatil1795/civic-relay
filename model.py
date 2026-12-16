@@ -1,5 +1,6 @@
 """Local multilingual prototype classifier and incident embedding."""
 
+import re
 import unicodedata
 from collections import Counter
 from functools import lru_cache
@@ -84,11 +85,38 @@ def encode(text):
     return [x / norm for x in raw], sqrt(max(raw))
 
 
+# Python word boundaries split Devanagari combining marks. Keep them in tokens.
+CUES = {
+    tuple(term.split())
+    for term in (URGENT + "|" + DANGER + "|रुग्णालयात|तातडीने").split("|")
+}
+
+
+def emergency(text):
+    for clause in re.split(r"[.,;!?।\n]", text):
+        words = "".join(
+            ch if ch.isalnum() or unicodedata.category(ch).startswith("M") else " "
+            for ch in clause
+        ).split()
+        for i in range(len(words)):
+            for size in (1, 2, 3):
+                end = i + size
+                if end > len(words) or tuple(words[i:end]) not in CUES:
+                    continue
+                before = words[max(0, i - 2) : i]
+                if before and before[-1] in {"no", "not", "without", "नहीं", "नाही"}:
+                    continue
+                if before in (["no", "immediate"], ["no", "signs"]):
+                    continue
+                if words[end : end + 1] in (["नहीं"], ["नाही"], ["नसून"]):
+                    continue
+                return True
+    return False
+
+
 def classify(text, baseline=False):
     s = clean(text)
-    high = any(
-        t in s for t in (URGENT if baseline else URGENT + "|" + DANGER).split("|")
-    )
+    high = any(t in s for t in URGENT.split("|")) if baseline else emergency(s)
     if baseline:
         vec = [int(any(w in s for w in keys.split())) for keys in KEYS.values()]
         category = list(KEYS)[vec.index(1)] if any(vec) else "Other"
