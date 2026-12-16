@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 import psycopg
 import redis
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
@@ -78,14 +78,33 @@ def health():
 
 
 @app.post("/cases", status_code=202)
-def submit(item: Complaint, role: Role):
+def submit(
+    item: Complaint,
+    role: Role,
+    idempotency_key: Annotated[
+        str | None, Header(pattern=r"^[A-Za-z0-9._:-]{1,128}$")
+    ] = None,
+):
     if role == "auditor":
         raise HTTPException(403)
     with db() as c:
-        i = c.execute(
-            "INSERT INTO cases(text,lang,lat,lon,sample) VALUES (%(text)s,%(lang)s,%(lat)s,%(lon)s,%(sample)s) RETURNING id",
-            item.model_dump(),
-        ).fetchone()["id"]
+        key = f"{role}:{idempotency_key}" if idempotency_key else None
+        row = c.execute(
+            """INSERT INTO cases(text,lang,lat,lon,sample,idempotency_key)
+               VALUES (%(text)s,%(lang)s,%(lat)s,%(lon)s,%(sample)s,%(key)s)
+               ON CONFLICT (idempotency_key) DO NOTHING RETURNING id""",
+            item.model_dump() | {"key": key},
+        ).fetchone()
+        if not row:
+            prior = c.execute(
+                "SELECT id,text,lang,lat,lon,sample FROM cases WHERE idempotency_key=%s",
+                (key,),
+            ).fetchone()
+            i = prior.pop("id")
+            if prior != item.model_dump():
+                raise HTTPException(409, "Key already used for another complaint")
+            return {"id": i, "status": "Queued"}
+        i = row["id"]
         audit(c, i, role, "Queued", sample=item.sample)
     try:
         cache.lpush("relay:wake", "1")

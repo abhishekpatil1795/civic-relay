@@ -425,11 +425,12 @@
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;");
-    async function api(path = "", method = "GET", data) {
+    async function api(path = "", method = "GET", data, requestKey) {
       const r = await fetch("/cases" + path, {
         method,
         headers: {
           Authorization: "Bearer " + key,
+          ...(requestKey ? {"Idempotency-Key": requestKey} : {}),
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
@@ -527,20 +528,34 @@
     function choices(id, label, options, value) {
       return `<label>${label}<select id="${id}">${options.map((k) => `<option ${k === value ? "selected" : ""}>${k}</option>`).join("")}</select></label>`;
     }
+    let draft;
     function createCase() {
+      draft = null;
       openBox(
         "New complaint",
-        `<label>Complaint<textarea id="text" rows="4" maxlength="1500"></textarea></label>${choices("lang", "Language", ["en", "hi", "mr"])}<div class="row"><label class="grow">Latitude<input type="number" id="lat"></label><label class="grow">Longitude<input type="number" id="lon"></label></div><label><input type="checkbox" id="sample"> Sample data</label><button class="primary" onclick="send()">Submit report</button>`,
+        `<label>Complaint<textarea id="text" rows="4" maxlength="1500"></textarea></label>${choices("lang", "Language", ["en", "hi", "mr"])}<div class="row"><label class="grow">Latitude<input type="number" id="lat"></label><label class="grow">Longitude<input type="number" id="lon"></label></div><label><input type="checkbox" id="sample"> Sample data</label><button class="primary" id="submitReport" onclick="send()">Submit report</button>`,
       );
     }
     async function send() {
-      await api("", "POST", {
+      const button = $("submitReport");
+      if (button.disabled) return;
+      const payload = {
         text: $("text").value,
         lang: $("lang").value,
         lat: $("lat").valueAsNumber,
         lon: $("lon").valueAsNumber,
         sample: $("sample").checked,
-      });
+      };
+      const body = JSON.stringify(payload);
+      if (draft?.body !== body) draft = {body, key: crypto.randomUUID()};
+      button.disabled = true;
+      button.textContent = "Submitting…";
+      try {
+        await api("", "POST", payload, draft.key);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Submit report";
+      }
       page = [];
       $("modal").close();
       await refresh();

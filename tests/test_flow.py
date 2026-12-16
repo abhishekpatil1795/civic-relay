@@ -168,3 +168,25 @@ def test_database_error_does_not_block_queue(client):
         ]
         == "CheckViolation"
     )
+
+
+def test_idempotency(client):
+    from concurrent.futures import ThreadPoolExecutor
+
+    h = headers() | {"Idempotency-Key": "request-123"}
+    with ThreadPoolExecutor(2) as pool:
+        responses = list(
+            pool.map(lambda _: client.post("/cases", headers=h, json=item), range(2))
+        )
+    assert [r.status_code for r in responses] == [202, 202]
+    assert responses[0].json() == responses[1].json()
+    assert len(client.get("/cases", headers=h).json()["items"]) == 1
+    i = responses[0].json()["id"]
+    assert len(client.get(f"/cases/{i}", headers=h).json()["events"]) == 1
+    assert client.post("/cases", headers=h, json=item | {"lat": 1}).status_code == 409
+    assert (
+        client.post(
+            "/cases", headers=h | {"Idempotency-Key": ""}, json=item
+        ).status_code
+        == 422
+    )
