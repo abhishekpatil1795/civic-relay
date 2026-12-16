@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 import psycopg
 import redis
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
@@ -119,14 +119,43 @@ fields = "id,text,lang,lat,lon,sample,status,created,category,urgency,confidence
 
 
 @app.get("/cases")
-def cases(role: Role, before: int = 9223372036854775807):
+def cases(
+    role: Role,
+    before: Annotated[int, Query(gt=0, le=9223372036854775807)] = 9223372036854775807,
+    q: Annotated[str, Query(max_length=1500, pattern=r"^[^\x00]*$")] = "",
+    lang: Literal["en", "hi", "mr"] | None = None,
+    status: Literal["Queued", "Review", "Assigned", "Resolved", "Duplicate", "Failed"]
+    | None = None,
+):
+    filters = []
+    params = {"before": before, "lang": lang, "status": status, "q": q.strip()}
+    if lang:
+        filters.append("lang=%(lang)s")
+    if status:
+        filters.append("status=%(status)s")
+    if params["q"].startswith("#") and params["q"][1:].isdigit():
+        filters.append("id::text = substring(%(q)s from 2)")
+    elif params["q"]:
+        filters.append("strpos(lower(text),lower(%(q)s))>0 OR strpos(id::text,%(q)s)>0")
+    where = " AND ".join(f"({term})" for term in filters) or "true"
     with db() as c:
+        # Count the whole filtered set, applying the cursor only to the page.
+        result = c.execute(
+            f"""
+            WITH filtered AS NOT MATERIALIZED (SELECT {fields} FROM cases WHERE {where}),
+            page AS (SELECT * FROM filtered WHERE id<%(before)s ORDER BY id DESC LIMIT 101)
+            SELECT count(*) AS total,
+                count(*) FILTER (WHERE status='Review') AS review,
+                count(*) FILTER (WHERE urgency='High') AS high,
+                count(*) FILTER (WHERE status='Resolved') AS resolved,
+                (SELECT json_agg(page ORDER BY id DESC) FROM page) AS items
+            FROM filtered
+        """,
+            params,
+        ).fetchone()
+        rows = result.pop("items") or []
         return dict(
-            role=role,
-            items=c.execute(
-                f"SELECT {fields} FROM cases WHERE id<%s ORDER BY id DESC LIMIT 100",
-                (before,),
-            ).fetchall(),
+            role=role, items=rows[:100], counts=result, has_more=len(rows) > 100
         )
 
 

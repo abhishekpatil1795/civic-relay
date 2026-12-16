@@ -99,4 +99,4 @@ flowchart LR
 - The confidence score is a heuristic, not a probability. Location accuracy, sparse vocabulary and the candidate cap can change results. Assigned means routed to a category. There is no external municipal dispatch integration.
 - Serialized inference and one connection per database operation simplify recovery and limit throughput. For higher traffic, measure connection pooling and spatial indexing first.
 - Shared role tokens identify roles only. The audit history has no API edit route but database administrators can modify it. Add individual identities, retention controls, rate limits, backups and independent audit storage before handling personal data.
-- The UI filters and counts one page of 100 cases at a time. The interface is in English. Complaint content supports all three languages.
+- The API filters and counts the entire matching queue and returns up to 100 reports per page. The interface is in English. Complaint content supports all three languages.

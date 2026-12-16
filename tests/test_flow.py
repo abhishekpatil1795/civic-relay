@@ -190,3 +190,35 @@ def test_idempotency(client):
         ).status_code
         == 422
     )
+
+
+def test_global_filters(client):
+    with db() as c:
+        c.execute("""
+            INSERT INTO cases(text,lang,lat,lon,sample,status,urgency)
+            SELECT CASE WHEN n=1 THEN 'Drain 100%' ELSE 'Other report' END,
+                CASE WHEN n=1 THEN 'mr' ELSE 'hi' END, 18,73,true,
+                CASE WHEN n=1 THEN 'Review' ELSE 'Resolved' END,
+                CASE WHEN n=1 THEN 'High' ELSE 'Routine' END
+            FROM generate_series(1,101) n
+        """)
+
+    def listing(**params):
+        return client.get("/cases", headers=headers(), params=params).json()
+
+    assert [
+        x["id"] for x in listing(q="drain", lang="mr", status="Review")["items"]
+    ] == [1]
+    assert listing(q="%")["counts"]["total"] == 1
+    assert listing(q="#1")["counts"]["total"] == 1
+    assert listing(lang="hi", status="Review")["items"] == []
+    assert listing()["counts"] == {
+        "total": 101,
+        "review": 1,
+        "high": 1,
+        "resolved": 100,
+    }
+    assert listing()["has_more"]
+    assert not listing(lang="hi")["has_more"]
+    assert listing(before=2)["counts"]["total"] == 101
+    assert listing(before=2)["items"][0]["id"] == 1

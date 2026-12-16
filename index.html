@@ -355,10 +355,10 @@
       <div class="bar">
         <h2 class="grow">Case queue</h2>
         <input
-          id="search"
+          id="search" aria-label="Search reports or ID" maxlength="1500"
           placeholder="Search reports or ID"
-          oninput="draw()"
-        /><select id="filter" onchange="draw()">
+          oninput="filterChanged(200)"
+        /><select id="filter" aria-label="Status" onchange="filterChanged()">
           <option value="">All statuses</option>
           <option>Queued</option>
           <option>Review</option>
@@ -366,7 +366,7 @@
           <option>Resolved</option>
           <option>Duplicate</option>
           <option>Failed</option></select
-        ><select id="language" onchange="draw()">
+        ><select id="language" aria-label="Language" onchange="filterChanged()">
           <option value="">All languages</option>
           <option value="en">English</option>
           <option value="hi">हिन्दी</option>
@@ -391,7 +391,7 @@
       </div>
     </section>
     <footer class="row">
-      <span id="count" class="grow"></span
+      <span id="count" role="status" class="grow"></span
       ><button
         onclick="
           page.pop();
@@ -447,7 +447,9 @@
       return r.json();
     }
     window.onunhandledrejection = (e) => {
-      alert(e.reason.message);
+      e.preventDefault();
+      const target = $("modal").open ? $("modalError") : $("error");
+      target.textContent = e.reason.message || "Request failed. Try again.";
     };
     $("login").onsubmit = async (e) => {
       e.preventDefault();
@@ -469,59 +471,66 @@
         8000,
       );
     };
+    let request = 0, filterTimer;
+    function filterChanged(delay = 0) {
+      page = [];
+      ++request;
+      clearTimeout(filterTimer);
+      $("prev").disabled = $("next").disabled = true;
+      $("count").textContent = "Loading reports…";
+      filterTimer = setTimeout(refresh, delay);
+    }
     async function refresh() {
-      const r = await api(page.length ? "?before=" + page.at(-1) : "");
+      const current = ++request;
+      const query = new URLSearchParams();
+      for (const [field, id] of [["q","search"],["lang","language"],["status","filter"]]) {
+        if ($(id).value) query.set(field, $(id).value);
+      }
+      if (page.length) query.set("before", page.at(-1));
+      let r;
+      try {
+        r = await api("?" + query);
+      } catch (err) {
+        if (current !== request) return;
+        $("count").textContent = "Could not load reports.";
+        throw err;
+      }
+      if (current !== request) return;
       items = r.items;
       role = r.role;
       $("role").textContent = role.toUpperCase();
       $("add").hidden = role == "auditor";
       $("error").textContent = "";
       $("prev").disabled = !page.length;
-      $("next").disabled = items.length < 100;
-      draw();
+      $("next").disabled = !r.has_more;
+      draw(r.counts);
     }
-    function draw() {
+    function draw(counts) {
       $("stats").innerHTML = [
-        ["Total reports", "▤", "#eeecff", "#594ae0", (x) => true],
-        [
-          "Needs review",
-          "◎",
-          "#fff2d6",
-          "#ae6414",
-          (x) => x.status == "Review",
-        ],
-        ["High urgency", "!", "#ffeaee", "#c93756", (x) => x.urgency == "High"],
-        ["Resolved", "✓", "#daf7eb", "#097760", (x) => x.status == "Resolved"],
-      ]
-        .map(
-          ([name, icon, b, f, test]) =>
-            `<div class="card"><i style="--bg:${b};--fg:${f}">${icon}</i><small>${name}</small><strong>${items.filter(test).length}</strong></div>`,
-        )
-        .join("");
-      const list = items.filter(
-        (x) =>
-          (!$("filter").value || x.status == $("filter").value) &&
-          (!$("language").value || x.lang == $("language").value) &&
-          (x.text + " #" + x.id)
-            .toLowerCase()
-            .includes($("search").value.toLowerCase()),
-      );
+        ["Total reports", "▤", "#eeecff", "#594ae0", counts.total],
+        ["Needs review", "◎", "#fff2d6", "#ae6414", counts.review],
+        ["High urgency", "!", "#ffeaee", "#c93756", counts.high],
+        ["Resolved", "✓", "#daf7eb", "#097760", counts.resolved],
+      ].map(([name, icon, b, f, count]) =>
+        `<div class="card"><i style="--bg:${b};--fg:${f}">${icon}</i><small>${name}</small><strong>${count}</strong></div>`,
+      ).join("");
+      const list = items;
       $("rows").innerHTML =
         list
           .map(
             (x) =>
-              `<tr tabindex="0" onclick="show(${x.id})" onkeydown="if(event.key==='Enter')this.click()"><td>#${x.id}</td><td>${x.sample ? "<em>SAMPLE</em>" : ""}${esc(x.text)}</td><td>${lang[x.lang]}</td><td>${x.category || "—"}</td><td class="${x.urgency}">${x.urgency || "—"}</td><td><mark class="${x.status}">● &nbsp;${x.status}</mark></td><td>→</td></tr>`,
+              `<tr tabindex="0" onclick="show(${x.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><td>#${x.id}</td><td>${x.sample ? "<em>SAMPLE</em>" : ""}${esc(x.text)}</td><td>${lang[x.lang]}</td><td>${x.category || "—"}</td><td class="${x.urgency}">${x.urgency || "—"}</td><td><mark class="${x.status}">● &nbsp;${x.status}</mark></td><td>→</td></tr>`,
           )
           .join("") || '<tr><td colspan="7">No matching complaints</td></tr>';
       $("count").textContent =
         list.length +
         " of " +
-        items.length +
-        " reports on this page · Updates every 8 seconds";
+        counts.total +
+        " matching reports · Updates every 8 seconds";
     }
     function openBox(title, body) {
       $("modal").innerHTML =
-        `<div class="row"><h2 class="grow">${title}</h2><button onclick="$('modal').close()">Close</button></div>` +
+        `<div class="row"><h2 class="grow">${title}</h2><button onclick="$('modal').close()">Close</button></div><p role="alert" id="modalError"></p>` +
         body;
       $("modal").showModal();
     }
@@ -537,6 +546,7 @@
       );
     }
     async function send() {
+      $("modalError").textContent = "";
       const button = $("submitReport");
       if (button.disabled) return;
       const payload = {
