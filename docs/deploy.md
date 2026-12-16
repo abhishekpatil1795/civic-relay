@@ -64,3 +64,9 @@ For the seeded demo only, use demo-reviewer, demo-reporter or demo-auditor and t
 Sign in with the username and personal key. The API issues an eight-hour session, stores only its digest, and invalidates it on logout. Remove or rotate a key and restart all web instances to revoke that staff member’s access. Events record the actor and role, with before and after values for decisions. The database blocks routine audit edits and deletions. Login and logout events have no case ID. Database owners still control the database. Set rate limits at the TLS proxy.
 
 Opening Map view loads OpenStreetMap street tiles for the current page’s area. This discloses approximate map bounds to the tile provider. Location access is optional and coordinates are editable before submission.
+
+## Receipt and attachment handling
+
+Give the submitter the tracking code shown after intake. Treat it as a private bearer credential. The unauthenticated tracking form sends the code in the POST body and shows only category and status. Apply request rate limits and disable body logging at the proxy.
+
+Staff may attach one JPEG or PNG per report. The server checks the content and declared media type, rejects animated or oversized images (5 MiB, 12 megapixels, 10,000 pixels per side), and re-encodes as JPEG up to 1,600 pixels per side without original metadata. The database stores the processed photo. Its size counts against your database quota. Upload is separate from report creation, so retry a failed upload from the case instead of resubmitting. Do not upload sensitive photos to the demo.

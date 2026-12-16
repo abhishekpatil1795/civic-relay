@@ -7,6 +7,7 @@ import redis
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
+from attachments import router as attachments
 from staff import User, router, accounts
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -22,6 +23,7 @@ async def lifespan(app):
 
 app = FastAPI(title="Civic Relay", lifespan=lifespan)
 app.include_router(router)
+app.include_router(attachments)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
@@ -76,18 +78,19 @@ def submit(
         row = c.execute(
             """INSERT INTO cases(text,lang,lat,lon,sample,idempotency_key)
                VALUES (%(text)s,%(lang)s,%(lat)s,%(lon)s,%(sample)s,%(key)s)
-               ON CONFLICT (idempotency_key) DO NOTHING RETURNING id""",
+               ON CONFLICT (idempotency_key) DO NOTHING RETURNING id,tracking_id""",
             item.model_dump() | {"key": key},
         ).fetchone()
         if not row:
             prior = c.execute(
-                "SELECT id,text,lang,lat,lon,sample FROM cases WHERE idempotency_key=%s",
+                "SELECT id,tracking_id,text,lang,lat,lon,sample FROM cases WHERE idempotency_key=%s",
                 (key,),
             ).fetchone()
             i = prior.pop("id")
+            tracking_id = prior.pop("tracking_id")
             if prior != item.model_dump():
                 raise HTTPException(409, "Key already used for another complaint")
-            return {"id": i, "status": "Queued"}
+            return {"id": i, "status": "Queued", "tracking_id": tracking_id}
         i = row["id"]
         audit(c, i, user.name, "Queued", role=user.role, sample=item.sample)
     try:
@@ -96,7 +99,7 @@ def submit(
     except redis.RedisError:
         log("wake_failed", case=i)
     log("accepted", case=i)
-    return dict(id=i, status="Queued")
+    return dict(id=i, status="Queued", tracking_id=row["tracking_id"])
 
 
 fields = "id,text,lang,lat,lon,sample,status,created,category,urgency,confidence,candidate,processed"
@@ -170,7 +173,10 @@ def cases(
 @app.get("/cases/{i}")
 def detail(i: int, user: User):
     with db() as c:
-        row = c.execute(f"SELECT {fields} FROM cases WHERE id=%s", (i,)).fetchone()
+        row = c.execute(
+            f"SELECT {fields}, EXISTS(SELECT 1 FROM case_photos WHERE case_id=cases.id) AS has_photo FROM cases WHERE id=%s",
+            (i,),
+        ).fetchone()
         if not row:
             raise HTTPException(404)
         if user.role != "reporter":

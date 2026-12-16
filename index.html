@@ -7,6 +7,7 @@
   <title>Civic Relay · Operations</title>
   <link rel="stylesheet" href="/static/leaflet/leaflet.css">
   <script defer src="/static/leaflet/leaflet.js"></script>
+  <script defer src="/static/receipt.js"></script>
   <script defer src="/static/map.js"></script>
   <style>
     #map {height: min(45vh,420px); isolation:isolate}
@@ -347,6 +348,12 @@
     ><button class="primary">Open dashboard →</button>
     <p id="invalid"></p>
   </form>
+  <form id="trackingForm">
+    <h2>Track a complaint</h2>
+    <label>Tracking code<input id="trackingCode" required maxlength="36" autocomplete="off"></label>
+    <button type="submit">Check status</button>
+    <p role="status" id="trackingResult"></p>
+  </form>
   <main hidden id="desk">
     <div class="row">
       <div class="grow">
@@ -478,7 +485,7 @@
         return;
       }
       $("token").value = "";
-      $("login").hidden = true;
+      $("trackingForm").hidden = $("login").hidden = true;
       $("logout").hidden = $("desk").hidden = false;
       setInterval(
         () =>
@@ -591,7 +598,7 @@
       draft = null;
       openBox(
         "New complaint",
-        `<label>Complaint<textarea id="text" rows="4" maxlength="1500"></textarea></label>${choices("lang", "Language", ["en", "hi", "mr"])}<button type="button" onclick="locate(this)">Use my location</button><p role="status" id="geoStatus"></p><div class="row"><label class="grow">Latitude<input type="number" id="lat"></label><label class="grow">Longitude<input type="number" id="lon"></label></div><label><input type="checkbox" id="sample"> Sample data</label><button class="primary" id="submitReport" onclick="send()">Submit report</button>`,
+        `<label>Complaint<textarea id="text" rows="4" maxlength="1500"></textarea></label>${choices("lang", "Language", ["en", "hi", "mr"])}<button type="button" onclick="locate(this)">Use my location</button><p role="status" id="geoStatus"></p><div class="row"><label class="grow">Latitude<input type="number" id="lat"></label><label class="grow">Longitude<input type="number" id="lon"></label></div>${photoInput()}<label><input type="checkbox" id="sample"> Sample data</label><button class="primary" id="submitReport" onclick="send()">Submit report</button>`,
       );
     }
     async function send() {
@@ -605,18 +612,27 @@
         lon: $("lon").valueAsNumber,
         sample: $("sample").checked,
       };
+      const file=$("photo").files[0];
+      checkPhoto(file);
       const body = JSON.stringify(payload);
       if (draft?.body !== body) draft = {body, key: crypto.randomUUID()};
       button.disabled = true;
       button.textContent = "Submitting…";
       try {
-        await api("", "POST", payload, draft.key);
+        const saved = await api("", "POST", payload, draft.key);
+        let message = "";
+        if(file) {
+          button.textContent="Uploading photo…";
+          try { await uploadPhoto(saved.id,file); message="Photo attached."; }
+          catch(err){message="Report saved without confirmed photo. " + err.message;}
+        }
+        $("modal").close();
+        openBox("Report #"+saved.id+" received", `<p>Share this private tracking code with the person who reported the issue.</p><label>Tracking code<input id="receipt" readonly onclick="this.select()" value="${saved.tracking_id}"></label><button onclick="navigator.clipboard.writeText($('receipt').value).then(()=>this.textContent='Copied')">Copy code</button><p role="status">${esc(message)}</p>`);
       } finally {
         button.disabled = false;
         button.textContent = "Submit report";
       }
       page = [];
-      $("modal").close();
       await refresh();
     }
     async function show(i) {
@@ -640,6 +656,8 @@
           choices("urgency", "Urgency", ["High", "Routine"], x.urgency) +
           `<button class="primary" onclick="save(${i},'${action}')">${action == "Assigned" ? "Assign" : "Resolve"}</button> ${other ? '<button onclick="save(' + i + ",'Duplicate')\">Confirm duplicate</button>" : ""}`;
       }
+      if(x.has_photo) body+='<img id="attachment" style="max-width:100%" alt="Attached complaint photo">';
+      else if(role!=="auditor") body+=photoInput()+`<button onclick="attach(${i})">Attach photo</button>`;
       if (x.events)
         body +=
           "<hr><details><summary>Audit history</summary>" +
@@ -651,6 +669,7 @@
             .join("") +
           "</details>";
       openBox("Complaint #" + i, body);
+      if(x.has_photo) await viewPhoto(i);
     }
     async function save(i, status) {
       await api("/" + i, "PATCH", {

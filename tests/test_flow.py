@@ -287,3 +287,51 @@ def test_individual_sessions(client, monkeypatch):
     with db() as c:
         c.execute("UPDATE staff_sessions SET expires=now()-interval '1 second'")
     assert client.get("/cases", headers=b).status_code == 401
+
+
+def test_citizen_tracking(client):
+    h = headers() | {"Idempotency-Key": "citizen-test"}
+    result = client.post("/cases", headers=h, json=item).json()
+    key = result["tracking_id"]
+    assert uuid.UUID(key).version == 4
+    assert client.post("/cases", headers=h, json=item).json()["tracking_id"] == key
+    assert (
+        client.post("/track", json={"tracking_id": str(uuid.uuid4())}).status_code
+        == 404
+    )
+    assert process(fake(0.9))
+    info = client.post("/track", json={"tracking_id": key}).json()
+    assert info == {"status": "Assigned", "category": "Power"}
+    assert "tracking_id" not in client.get("/cases", headers=h).json()["items"][0]
+
+
+def test_photo(client):
+    from io import BytesIO
+    from PIL import Image
+
+    client.post("/cases", headers=headers(), json=item).raise_for_status()
+    path = "/cases/1/photo"
+    stream = BytesIO()
+    Image.new("RGB", (8, 8)).save(stream, "PNG")
+    data = stream.getvalue()
+
+    def upload(body, mime="image/png", role="reviewer"):
+        return client.put(
+            path, headers=headers(role) | {"Content-Type": mime}, content=body
+        ).status_code
+
+    assert upload(b"bad") == 415
+    assert upload(data, "image/jpeg") == 415
+    assert upload(data, "text/html") == 415
+    assert upload(b"x" * (5 * 1024 * 1024 + 1)) == 413
+    assert upload(data, role="auditor") == 403
+    assert upload(data) == 201
+    assert upload(data) == 409
+    assert client.get(path).status_code == 401
+    photo = client.get(path, headers=headers())
+    assert Image.open(BytesIO(photo.content)).format == "JPEG"
+    assert photo.headers["Cache-Control"] == "no-store"
+    assert (
+        client.get("/cases/1", headers=headers()).json()["events"][-1]["action"]
+        == "Photo added"
+    )
