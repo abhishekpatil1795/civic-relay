@@ -141,3 +141,30 @@ def test_candidate_window(client, new_match):
     assert process(fake(0.9))
     candidate = client.get(f"/cases/{i}", headers=headers()).json()["candidate"]
     assert candidate == (501 if new_match else 1)
+
+
+def test_database_error_does_not_block_queue(client):
+    for _ in range(2):
+        client.post("/cases", headers=headers(), json=item).raise_for_status()
+    with db() as c:
+        c.execute("ALTER TABLE cases ADD CHECK (id <> 1 OR category IS NULL)")
+    for attempt in range(1, 4):
+        assert process(fake(0.9))
+        with db() as c:
+            row = c.execute("SELECT * FROM cases WHERE id=1").fetchone()
+            assert row["attempts"] == attempt
+            assert row["status"] == ("Failed" if attempt == 3 else "Queued")
+        if attempt == 1:
+            assert process(fake(0.9))
+            assert (
+                client.get("/cases/2", headers=headers()).json()["status"] == "Assigned"
+            )
+        with db() as c:
+            c.execute("UPDATE cases SET available=now() WHERE id=1")
+    assert not process(fake())
+    assert (
+        client.get("/cases/1", headers=headers()).json()["events"][-1]["details"][
+            "error"
+        ]
+        == "CheckViolation"
+    )

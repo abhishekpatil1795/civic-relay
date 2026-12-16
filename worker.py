@@ -21,6 +21,7 @@ def process(provider=classify):
         if not row:
             return False
         i = row["id"]
+        c.execute("SAVEPOINT triage")
         try:
             prediction = provider(row["text"])
             # Longitude degrees narrow near the poles. Include wrapped distances.
@@ -67,9 +68,9 @@ def process(provider=classify):
                 confidence=prediction["confidence"],
                 similarity=round(score, 3),
             )
-        except psycopg.Error:
-            raise
         except Exception as exc:
+            # Clear the failed statement while retaining the claim and row lock.
+            c.execute("ROLLBACK TO SAVEPOINT triage")
             attempt = row["attempts"] + 1
             status = "Failed" if attempt >= 3 else "Queued"
             c.execute(
