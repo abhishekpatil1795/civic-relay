@@ -30,7 +30,7 @@ def db():
 
 def init():
     with db() as c:
-        c.execute("SELECT pg_advisory_xact_lock(7291)")
+        c.execute("SELECT pg_advisory_xact_lock(hashtext(current_schema()),7291)")
         c.execute("""CREATE TABLE IF NOT EXISTS cases(
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   text text NOT NULL, lang text NOT NULL, lat float8 NOT NULL, lon float8 NOT NULL,

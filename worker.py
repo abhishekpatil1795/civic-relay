@@ -10,9 +10,9 @@ from store import audit, cache, db, init, log
 def process(provider=classify):
     with db() as c:
         # Serialize selection and matching so simultaneous reports see each other.
-        if not c.execute("SELECT pg_try_advisory_xact_lock(7292) AS ok").fetchone()[
-            "ok"
-        ]:
+        if not c.execute(
+            "SELECT pg_try_advisory_xact_lock(hashtext(current_schema()),7292) AS ok"
+        ).fetchone()["ok"]:
             return False
         row = c.execute(
             "SELECT * FROM cases WHERE status='Queued' AND available<=now() ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED"
