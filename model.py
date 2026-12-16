@@ -48,6 +48,13 @@ KEYS = {
     "Roads": "road सड़क रस्ता",
 }
 DANGER = "injured|danger|sparks|live wire|flooding|accident|hospital|shock|fire|bleeding|घायल|खतरा|करंट|चिंगारी|अस्पताल|हादसा|आग|बाढ़|जखमी|धोका|ठिणग्या|अपघात|रुग्णालय|पूर|धक्का"
+DANGER += (
+    "|unconscious|drowned|drowning|gas leak|gas is leaking"
+    "|बेहोश|डूब गया|डूब गई|डूब गए|डूब रहा|डूब रही|डूब रहे"
+    "|गैस रिसाव|गैस का रिसाव|गैस लीक|गैस रिस रही"
+    "|बेशुद्ध|बुडाला|बुडाली|बुडाले|बुडालं|बुडत आहे"
+    "|गॅस गळती|गॅसगळती|गॅसची गळती|गॅस लीक|गॅस गळत"
+)
 URGENT = "urgent|emergency|तुरंत|तातडी"
 
 
