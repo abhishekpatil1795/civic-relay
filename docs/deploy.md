@@ -44,3 +44,9 @@ Compose builds the two URLs from DB_PASSWORD and CACHE_PASSWORD. BASE_URL overri
 ## API references
 
 [FastAPI security](https://fastapi.tiangolo.com/reference/security/) · [Psycopg connection contexts](https://www.psycopg.org/psycopg3/docs/basic/usage.html) · [Redis connection options](https://redis.readthedocs.io/en/stable/connections.html) · [PostgreSQL row locking](https://www.postgresql.org/docs/current/sql-select.html)
+
+## Render free demo
+
+The root [Blueprint](../render.yaml) uses a single Docker web instance in Singapore. The supervisor runs both the API and worker and exits if either process fails. Free web instances sleep after 15 idle minutes. Jobs resume on wake. Render Postgres expires after 30 days on the free plan. Export any required data before expiry. The Key Value and PostgreSQL connections use the private network.
+
+With SEED_DEMO enabled, the first launch on an empty database submits twelve synthetic reports through the authenticated API and logs their processing status. Sign in with the appropriate generated token from the web service’s Environment tab in Render. Keep tokens private. Use synthetic data only.
