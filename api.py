@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 import psycopg
 import redis
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
@@ -39,6 +40,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Civic Relay", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 @app.exception_handler(psycopg.Error)

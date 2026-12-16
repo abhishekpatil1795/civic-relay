@@ -5,7 +5,14 @@
     content="width=device-width, initial-scale=1"
   />
   <title>Civic Relay · Operations</title>
+  <link rel="stylesheet" href="/static/leaflet/leaflet.css">
+  <script defer src="/static/leaflet/leaflet.js"></script>
+  <script defer src="/static/map.js"></script>
   <style>
+    #map {height: min(45vh,420px); isolation:isolate}
+    #mapInfo{padding:10px 20px}
+    #map .pin{display:grid;place-items:center;color:white;background:#126b61;border-radius:50%;border:2px solid white;font-weight:bold}
+    #map .critical{background:#c03445}
     * {
       box-sizing: border-box;
     }
@@ -346,6 +353,7 @@
         <h1>Complaint desk</h1>
         <p>Track incoming reports and review triage decisions.</p>
       </div>
+      <button id="mapToggle" aria-expanded="false" aria-controls="mapPanel" onclick="toggleMap()">Map view</button>
       <button id="add" class="primary" onclick="createCase()">
         ＋ New complaint
       </button>
@@ -377,6 +385,7 @@
           <option value="mr">मराठी</option>
         </select>
       </div>
+      <div id="mapPanel" hidden><p id="mapInfo" role="status"></p><div id="map" aria-label="Complaint locations"></div></div>
       <div class="scroll">
         <table>
           <thead>
@@ -511,6 +520,7 @@
       $("prev").disabled = !page.length;
       $("next").disabled = !r.has_more;
       draw(r.counts);
+      drawMap();
     }
     let receivedAt;
     function duration(seconds) {
@@ -573,7 +583,7 @@
       draft = null;
       openBox(
         "New complaint",
-        `<label>Complaint<textarea id="text" rows="4" maxlength="1500"></textarea></label>${choices("lang", "Language", ["en", "hi", "mr"])}<div class="row"><label class="grow">Latitude<input type="number" id="lat"></label><label class="grow">Longitude<input type="number" id="lon"></label></div><label><input type="checkbox" id="sample"> Sample data</label><button class="primary" id="submitReport" onclick="send()">Submit report</button>`,
+        `<label>Complaint<textarea id="text" rows="4" maxlength="1500"></textarea></label>${choices("lang", "Language", ["en", "hi", "mr"])}<button type="button" onclick="locate(this)">Use my location</button><p role="status" id="geoStatus"></p><div class="row"><label class="grow">Latitude<input type="number" id="lat"></label><label class="grow">Longitude<input type="number" id="lon"></label></div><label><input type="checkbox" id="sample"> Sample data</label><button class="primary" id="submitReport" onclick="send()">Submit report</button>`,
       );
     }
     async function send() {
