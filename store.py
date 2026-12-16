@@ -42,8 +42,8 @@ def init():
   CREATE INDEX IF NOT EXISTS nearby ON cases(sample,lat,created);
   CREATE TABLE IF NOT EXISTS events(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   case_id bigint REFERENCES cases, actor text, action text, details jsonb, at timestamptz DEFAULT clock_timestamp())""")
-        migration = Path(__file__).parent / "migrations/001_idempotency.sql"
-        c.execute(migration.read_text())
+        for migration in sorted((Path(__file__).parent / "migrations").glob("*.sql")):
+            c.execute(migration.read_text())
 
 
 def audit(c, i, actor, action, **details):

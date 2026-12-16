@@ -56,3 +56,11 @@ With SEED_DEMO enabled, the first launch on an empty database submits twelve syn
 The dashboard starts with active High reports, then unclassified reports, then Routine reports, oldest first within each group. Closed reports appear last. Select Newest first for the original order.
 
 The demo resolution targets are 60 minutes for High and 1,440 minutes for Routine. Set SLA_HIGH_MINUTES and SLA_ROUTINE_MINUTES to positive whole minutes on the web service to match your policy. Time runs continuously from submission, including time spent waiting for classification. Changing urgency recalculates the target from the original submission. Closed and duplicate reports have no active countdown. These timers do not send notifications.
+
+## Staff identity
+
+For the seeded demo only, use demo-reviewer, demo-reporter or demo-auditor and the corresponding generated environment token. Outside the demo, set STAFF_ACCOUNTS to a JSON object keyed by unique lowercase staff usernames. Each entry contains a role (reporter, reviewer or auditor) and a unique key generated with `openssl rand -hex 32`. Store the entire JSON value in the host secret manager. Never reuse usernames. Disable SEED_DEMO before configuring named accounts. Demo bearer tokens and script access are disabled when STAFF_ACCOUNTS is set.
+
+Sign in with the username and personal key. The API issues an eight-hour session, stores only its digest, and invalidates it on logout. Remove or rotate a key and restart all web instances to revoke that staff member’s access. Events record the actor and role, with before and after values for decisions. The database blocks routine audit edits and deletions. Login and logout events have no case ID. Database owners still control the database. Set rate limits at the TLS proxy.
+
+Opening Map view loads OpenStreetMap street tiles for the current page’s area. This discloses approximate map bounds to the tile provider. Location access is optional and coordinates are editable before submission.

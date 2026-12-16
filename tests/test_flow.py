@@ -249,3 +249,41 @@ def test_priority_queue(client, monkeypatch):
     assert first[0]["age_seconds"] >= 2400
     assert first[0]["sla_remaining_seconds"] == 1800 - first[0]["age_seconds"]
     assert first[2]["sla_remaining_seconds"] == 7200 - first[2]["age_seconds"]
+
+
+def test_individual_sessions(client, monkeypatch):
+    import json
+    import secrets
+
+    alice, bob = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    monkeypatch.setenv(
+        "STAFF_ACCOUNTS",
+        json.dumps(
+            {
+                "alice": {"role": "reviewer", "key": alice},
+                "bob": {"role": "reviewer", "key": bob},
+            }
+        ),
+    )
+
+    def login(user, key):
+        return client.post("/login", json={"username": user, "key": key})
+
+    assert login("bob", alice).status_code == 401
+
+    def session(user, key):
+        return {"Authorization": "Bearer " + login(user, key).json()["token"]}
+
+    a, b = session("alice", alice), session("bob", bob)
+    assert client.get("/cases", headers=headers()).status_code == 401
+    client.post("/cases", headers=a, json=item).raise_for_status()
+    assert process(fake())
+    client.patch("/cases/1", headers=b, json=decision).raise_for_status()
+    history = client.get("/cases/1", headers=a).json()["events"]
+    assert [e["actor"] for e in history] == ["alice", "worker", "bob"]
+    assert history[-1]["details"]["before"]["urgency"] == "Routine"
+    client.post("/logout", headers=a).raise_for_status()
+    assert client.get("/cases", headers=a).status_code == 401
+    with db() as c:
+        c.execute("UPDATE staff_sessions SET expires=now()-interval '1 second'")
+    assert client.get("/cases", headers=b).status_code == 401

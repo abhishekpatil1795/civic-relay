@@ -1,45 +1,27 @@
 import os
-import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 import psycopg
 import redis
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from staff import User, router, accounts
 from pydantic import BaseModel, ConfigDict, Field
 
 from store import audit, cache, db, init, log
 
-tokens = {
-    role: os.environ[role.upper() + "_TOKEN"]
-    for role in ("reporter", "reviewer", "auditor")
-}
-if len(set(tokens.values())) != 3 or any(
-    len(t) < 32 or not t.isascii() for t in tokens.values()
-):
-    raise RuntimeError("Supply unique long ASCII tokens")
-
-
-def auth(credentials: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())]):
-    for role, t in tokens.items():
-        if secrets.compare_digest(credentials.credentials.encode(), t.encode()):
-            return role
-    raise HTTPException(401, "Invalid token")
-
-
-Role = Annotated[str, Depends(auth)]
-
 
 @asynccontextmanager
 async def lifespan(app):
+    accounts()
     init()
     yield
 
 
 app = FastAPI(title="Civic Relay", lifespan=lifespan)
+app.include_router(router)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
@@ -82,15 +64,15 @@ def health():
 @app.post("/cases", status_code=202)
 def submit(
     item: Complaint,
-    role: Role,
+    user: User,
     idempotency_key: Annotated[
         str | None, Header(pattern=r"^[A-Za-z0-9._:-]{1,128}$")
     ] = None,
 ):
-    if role == "auditor":
+    if user.role == "auditor":
         raise HTTPException(403)
     with db() as c:
-        key = f"{role}:{idempotency_key}" if idempotency_key else None
+        key = f"{user.name}:{idempotency_key}" if idempotency_key else None
         row = c.execute(
             """INSERT INTO cases(text,lang,lat,lon,sample,idempotency_key)
                VALUES (%(text)s,%(lang)s,%(lat)s,%(lon)s,%(sample)s,%(key)s)
@@ -107,7 +89,7 @@ def submit(
                 raise HTTPException(409, "Key already used for another complaint")
             return {"id": i, "status": "Queued"}
         i = row["id"]
-        audit(c, i, role, "Queued", sample=item.sample)
+        audit(c, i, user.name, "Queued", role=user.role, sample=item.sample)
     try:
         cache.lpush("relay:wake", "1")
         cache.ltrim("relay:wake", 0, 99)
@@ -122,7 +104,7 @@ fields = "id,text,lang,lat,lon,sample,status,created,category,urgency,confidence
 
 @app.get("/cases")
 def cases(
-    role: Role,
+    user: User,
     sort: Literal["newest", "priority"] = "newest",
     offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
     before: Annotated[int, Query(gt=0, le=9223372036854775807)] = 9223372036854775807,
@@ -177,17 +159,21 @@ def cases(
                 else None
             )
         return dict(
-            role=role, items=rows[:100], counts=result, has_more=len(rows) > 100
+            role=user.role,
+            username=user.name,
+            items=rows[:100],
+            counts=result,
+            has_more=len(rows) > 100,
         )
 
 
 @app.get("/cases/{i}")
-def detail(i: int, role: Role):
+def detail(i: int, user: User):
     with db() as c:
         row = c.execute(f"SELECT {fields} FROM cases WHERE id=%s", (i,)).fetchone()
         if not row:
             raise HTTPException(404)
-        if role != "reporter":
+        if user.role != "reporter":
             row["events"] = c.execute(
                 "SELECT actor,action,details,at FROM events WHERE case_id=%s ORDER BY id",
                 (i,),
@@ -196,12 +182,13 @@ def detail(i: int, role: Role):
 
 
 @app.patch("/cases/{i}")
-def decide(i: int, item: Decision, role: Role):
-    if role != "reviewer":
+def decide(i: int, item: Decision, user: User):
+    if user.role != "reviewer":
         raise HTTPException(403)
     with db() as c:
         row = c.execute(
-            "SELECT status,candidate FROM cases WHERE id=%s FOR UPDATE", (i,)
+            "SELECT status,candidate,category,urgency FROM cases WHERE id=%s FOR UPDATE",
+            (i,),
         ).fetchone()
         if not row:
             raise HTTPException(404)
@@ -221,8 +208,10 @@ def decide(i: int, item: Decision, role: Role):
         audit(
             c,
             i,
-            role,
+            user.name,
             item.status,
+            role=user.role,
+            before=row,
             category=item.category,
             urgency=item.urgency,
             candidate=row["candidate"],

@@ -337,13 +337,13 @@
       ><b>Civic Relay</b><span> / &nbsp; Operations</span>
       <div class="grow"></div>
       <div id="role"></div>
-      <button hidden id="logout" onclick="location.reload()">Sign out</button>
+      <button hidden id="logout" onclick="logout()">Sign out</button>
     </nav>
   </header>
   <form id="login">
     <h1>Staff sign in</h1>
-    <p>Use your role’s access token to open the complaint desk.</p>
-    <label>Access token<input required id="token" type="password" /></label
+    <p>Enter your personal credentials.</p>
+    <label>Username<input id="username" required autocomplete="username" /></label><label>Personal access key<input required id="token" type="password" autocomplete="current-password" /></label
     ><button class="primary">Open dashboard →</button>
     <p id="invalid"></p>
   </form>
@@ -467,8 +467,11 @@
     };
     $("login").onsubmit = async (e) => {
       e.preventDefault();
-      key = $("token").value.trim();
       try {
+        const response = await fetch("/login", {method:"POST",headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({username:$("username").value.trim(),key:$("token").value.trim()}),signal:AbortSignal.timeout(10000)});
+        if (!response.ok) throw Error("Sign-in failed. Check your username and access key.");
+        key=(await response.json()).token;
         await refresh();
       } catch (err) {
         $("invalid").textContent = err.message;
@@ -485,6 +488,11 @@
         8000,
       );
     };
+    async function logout(){
+      const r = await fetch("/logout",{method:"POST",headers:{Authorization:"Bearer "+key},signal:AbortSignal.timeout(8000)});
+      if(r.ok || r.status===401) location.reload();
+      else throw Error("Could not sign out. Please retry.");
+    }
     let request = 0, filterTimer;
     function filterChanged(delay = 0) {
       page = [];
@@ -514,7 +522,7 @@
       if (current !== request) return;
       items = r.items;
       role = r.role;
-      $("role").textContent = role.toUpperCase();
+      $("role").textContent = r.username + " · " + role;
       $("add").hidden = role == "auditor";
       $("error").textContent = "";
       $("prev").disabled = !page.length;

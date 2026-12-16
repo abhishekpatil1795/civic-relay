@@ -33,7 +33,7 @@ curl -fsS --retry 8 --retry-connrefused http://localhost:3000/health
 docker compose exec web python demo.py
 ```
 
-Open [the dashboard](http://localhost:3000) and paste the value of `REVIEWER_TOKEN` from your private `.env`. Use [Swagger UI](http://localhost:3000/docs) for the HTTP API. The setup script creates random secrets and refuses to overwrite an existing file.
+Open [the dashboard](http://localhost:3000) and sign in as `demo-reviewer` with the value of `REVIEWER_TOKEN` from your private `.env`. Use [Swagger UI](http://localhost:3000/docs) for the HTTP API. The setup script creates random secrets and refuses to overwrite an existing file.
 
 | Staff role | Submit | Track all cases | See audit history | Decide |
 |---|:---:|:---:|:---:|:---:|
@@ -98,5 +98,5 @@ flowchart LR
 - The sample set and prototypes share vocabulary and authorship. Twelve reports per language cannot establish field accuracy. Validate on independently labeled local reports before deployment, particularly code-switching, negation, transliteration and uncommon emergencies.
 - The confidence score is a heuristic, not a probability. Location accuracy, sparse vocabulary and the candidate cap can change results. Assigned means routed to a category. There is no external municipal dispatch integration.
 - Serialized inference and one connection per database operation simplify recovery and limit throughput. For higher traffic, measure connection pooling and spatial indexing first.
-- Shared role tokens identify roles only. The audit history has no API edit route but database administrators can modify it. Add individual identities, retention controls, rate limits, backups and independent audit storage before handling personal data.
+- Demo credentials identify roles only. Configure STAFF_ACCOUNTS for individual identities. The audit history has no API edit route but database administrators can modify it. Add retention controls, rate limits, backups and independent audit storage before handling personal data.
 - The API filters and counts the entire matching queue and returns up to 100 reports per page. The interface is in English. Complaint content supports all three languages.
