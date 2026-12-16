@@ -354,6 +354,10 @@
     <section class="panel">
       <div class="bar">
         <h2 class="grow">Case queue</h2>
+        <select id="sort" aria-label="Sort reports" onchange="filterChanged()">
+          <option value="priority">Priority first</option>
+          <option value="newest">Newest first</option>
+        </select>
         <input
           id="search" aria-label="Search reports or ID" maxlength="1500"
           placeholder="Search reports or ID"
@@ -383,6 +387,7 @@
               <th>Category</th>
               <th>Urgency</th>
               <th>Status</th>
+              <th>Age</th><th>Resolution SLA</th>
               <th></th>
             </tr>
           </thead>
@@ -399,7 +404,7 @@
         "
         id="prev"
       >
-        Newer</button
+        Previous</button
       ><button
         id="next"
         onclick="
@@ -407,7 +412,7 @@
           refresh();
         "
       >
-        Older
+        Next
       </button>
     </footer>
   </main>
@@ -486,7 +491,9 @@
       for (const [field, id] of [["q","search"],["lang","language"],["status","filter"]]) {
         if ($(id).value) query.set(field, $(id).value);
       }
-      if (page.length) query.set("before", page.at(-1));
+      query.set("sort", $("sort").value);
+      if ($("sort").value === "priority") query.set("offset", page.length * 100);
+      else if (page.length) query.set("before", page.at(-1));
       let r;
       try {
         r = await api("?" + query);
@@ -505,7 +512,30 @@
       $("next").disabled = !r.has_more;
       draw(r.counts);
     }
+    let receivedAt;
+    function duration(seconds) {
+      const n = Math.abs(seconds);
+      return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
+        .map(part => String(part).padStart(2, "0")).join(":");
+    }
+    function updateTimers() {
+      const elapsed = Math.floor((performance.now() - receivedAt) / 1000);
+      for (const row of document.querySelectorAll("#rows tr[data-index]")) {
+        const x = items[row.dataset.index];
+        row.querySelector(".age").textContent = duration(x.age_seconds + elapsed);
+        const cell = row.querySelector(".sla");
+        if (x.sla_remaining_seconds == null) {
+          cell.textContent = ["Resolved","Duplicate"].includes(x.status) ? "Closed" : "Pending";
+          continue;
+        }
+        const left = x.sla_remaining_seconds - elapsed;
+        cell.textContent = left < 0 ? duration(left) + " overdue" : duration(left) + " left";
+        cell.classList.toggle("High", left < 0);
+      }
+    }
+    setInterval(updateTimers, 1000);
     function draw(counts) {
+      receivedAt = performance.now();
       $("stats").innerHTML = [
         ["Total reports", "▤", "#eeecff", "#594ae0", counts.total],
         ["Needs review", "◎", "#fff2d6", "#ae6414", counts.review],
@@ -518,10 +548,11 @@
       $("rows").innerHTML =
         list
           .map(
-            (x) =>
-              `<tr tabindex="0" onclick="show(${x.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><td>#${x.id}</td><td>${x.sample ? "<em>SAMPLE</em>" : ""}${esc(x.text)}</td><td>${lang[x.lang]}</td><td>${x.category || "—"}</td><td class="${x.urgency}">${x.urgency || "—"}</td><td><mark class="${x.status}">● &nbsp;${x.status}</mark></td><td>→</td></tr>`,
+            (x, index) =>
+              `<tr data-index="${index}" tabindex="0" onclick="show(${x.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><td>#${x.id}</td><td>${x.sample ? "<em>SAMPLE</em>" : ""}${esc(x.text)}</td><td>${lang[x.lang]}</td><td>${x.category || "—"}</td><td class="${x.urgency}">${x.urgency || "—"}</td><td><mark class="${x.status}">● &nbsp;${x.status}</mark></td><td class="age"></td><td class="sla"></td><td>→</td></tr>`,
           )
-          .join("") || '<tr><td colspan="7">No matching complaints</td></tr>';
+          .join("") || '<tr><td colspan="9">No matching complaints</td></tr>';
+      updateTimers();
       $("count").textContent =
         list.length +
         " of " +

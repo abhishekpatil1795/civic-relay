@@ -222,3 +222,30 @@ def test_global_filters(client):
     assert not listing(lang="hi")["has_more"]
     assert listing(before=2)["counts"]["total"] == 101
     assert listing(before=2)["items"][0]["id"] == 1
+
+
+def test_priority_queue(client, monkeypatch):
+    monkeypatch.setenv("SLA_HIGH_MINUTES", "30")
+    monkeypatch.setenv("SLA_ROUTINE_MINUTES", "120")
+    with db() as c:
+        c.execute("""
+            INSERT INTO cases(text,lang,lat,lon,sample,status,urgency,created)
+            SELECT 'report','en',18,73,true,
+              CASE WHEN n=3 THEN 'Resolved' ELSE 'Review' END,
+              CASE WHEN n<=3 THEN 'High' ELSE 'Routine' END,
+              now()-n*interval '20 minutes'
+            FROM generate_series(1,102) n
+        """)
+
+    def page(offset):
+        return client.get(
+            "/cases", headers=headers(), params={"sort": "priority", "offset": offset}
+        ).json()["items"]
+
+    first, second = page(0), page(100)
+    assert [r["id"] for r in first[:3]] == [2, 1, 102]
+    assert len({r["id"] for r in first + second}) == 102
+    assert second[-1]["id"] == 3 and second[-1]["sla_remaining_seconds"] is None
+    assert first[0]["age_seconds"] >= 2400
+    assert first[0]["sla_remaining_seconds"] == 1800 - first[0]["age_seconds"]
+    assert first[2]["sla_remaining_seconds"] == 7200 - first[2]["age_seconds"]

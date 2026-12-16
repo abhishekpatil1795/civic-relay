@@ -2,6 +2,8 @@ x-app: &app
   build: .
   image: civic-relay:local
   environment:
+    SLA_HIGH_MINUTES: ${SLA_HIGH_MINUTES:-60}
+    SLA_ROUTINE_MINUTES: ${SLA_ROUTINE_MINUTES:-1440}
     DATABASE_URL: postgresql://relay:${DB_PASSWORD:?}@db/relay
     REDIS_URL: redis://:${CACHE_PASSWORD:?}@cache:6379/0
     REPORTER_TOKEN: ${REPORTER_TOKEN:?}

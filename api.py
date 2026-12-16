@@ -121,14 +121,22 @@ fields = "id,text,lang,lat,lon,sample,status,created,category,urgency,confidence
 @app.get("/cases")
 def cases(
     role: Role,
+    sort: Literal["newest", "priority"] = "newest",
+    offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
     before: Annotated[int, Query(gt=0, le=9223372036854775807)] = 9223372036854775807,
     q: Annotated[str, Query(max_length=1500, pattern=r"^[^\x00]*$")] = "",
     lang: Literal["en", "hi", "mr"] | None = None,
     status: Literal["Queued", "Review", "Assigned", "Resolved", "Duplicate", "Failed"]
     | None = None,
 ):
+    order = "id DESC"
+    if sort == "priority":
+        order = """CASE WHEN status IN ('Resolved','Duplicate') THEN 3
+                     WHEN urgency='High' THEN 0 WHEN urgency IS NULL THEN 1 ELSE 2 END,
+                     created, id"""
     filters = []
     params = {"before": before, "lang": lang, "status": status, "q": q.strip()}
+    params["offset"] = offset
     if lang:
         filters.append("lang=%(lang)s")
     if status:
@@ -143,17 +151,29 @@ def cases(
         result = c.execute(
             f"""
             WITH filtered AS NOT MATERIALIZED (SELECT {fields} FROM cases WHERE {where}),
-            page AS (SELECT * FROM filtered WHERE id<%(before)s ORDER BY id DESC LIMIT 101)
+            page AS (SELECT *, greatest(0, floor(extract(epoch FROM now()-created)))::bigint AS age_seconds
+                     FROM filtered WHERE id<%(before)s ORDER BY {order} LIMIT 101 OFFSET %(offset)s)
             SELECT count(*) AS total,
                 count(*) FILTER (WHERE status='Review') AS review,
                 count(*) FILTER (WHERE urgency='High') AS high,
                 count(*) FILTER (WHERE status='Resolved') AS resolved,
-                (SELECT json_agg(page ORDER BY id DESC) FROM page) AS items
+                (SELECT json_agg(page ORDER BY {order}) FROM page) AS items
             FROM filtered
         """,
             params,
         ).fetchone()
         rows = result.pop("items") or []
+        minutes = {
+            "High": int(os.getenv("SLA_HIGH_MINUTES", "60")),
+            "Routine": int(os.getenv("SLA_ROUTINE_MINUTES", "1440")),
+        }
+        for row in rows:
+            target = minutes.get(row["urgency"])
+            row["sla_remaining_seconds"] = (
+                target * 60 - row["age_seconds"]
+                if target and row["status"] not in ("Resolved", "Duplicate")
+                else None
+            )
         return dict(
             role=role, items=rows[:100], counts=result, has_more=len(rows) > 100
         )

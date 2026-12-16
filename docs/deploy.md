@@ -50,3 +50,9 @@ Compose builds the two URLs from DB_PASSWORD and CACHE_PASSWORD. BASE_URL overri
 The root [Blueprint](../render.yaml) uses a single Docker web instance in Singapore. The supervisor runs both the API and worker and exits if either process fails. Free web instances sleep after 15 idle minutes. Jobs resume on wake. Render Postgres expires after 30 days on the free plan. Export any required data before expiry. PostgreSQL uses the private network. Redis runs inside the web container on loopback, with a 16 MB limit and no disk persistence. It holds only wake signals.
 
 With SEED_DEMO enabled, the first launch on an empty database submits twelve synthetic reports through the authenticated API and logs their processing status. Sign in with the appropriate generated token from the web service’s Environment tab in Render. Keep tokens private. Use synthetic data only.
+
+## Priority and resolution timers
+
+The dashboard starts with active High reports, then unclassified reports, then Routine reports, oldest first within each group. Closed reports appear last. Select Newest first for the original order.
+
+The demo resolution targets are 60 minutes for High and 1,440 minutes for Routine. Set SLA_HIGH_MINUTES and SLA_ROUTINE_MINUTES to positive whole minutes on the web service to match your policy. Time runs continuously from submission, including time spent waiting for classification. Changing urgency recalculates the target from the original submission. Closed and duplicate reports have no active countdown. These timers do not send notifications.
