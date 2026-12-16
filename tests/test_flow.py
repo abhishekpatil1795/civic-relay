@@ -118,3 +118,26 @@ def test_outage(client, monkeypatch):
     assert provider.call_count == 3
     assert client.get("/cases/1", headers=headers()).json()["status"] == "Failed"
     assert client.patch("/cases/1", headers=headers(), json=decision).status_code == 200
+
+
+@pytest.mark.parametrize("new_match", [False, True])
+def test_candidate_window(client, new_match):
+    with db() as c:
+        c.execute(
+            """
+            INSERT INTO cases(text,lang,lat,lon,sample,status,embedding)
+            SELECT 'previous','en',18.5,
+                CASE WHEN n=%s THEN 73.9 ELSE %s END,true,'Assigned',
+                CASE WHEN n=%s THEN ARRAY[1.,0.] ELSE ARRAY[0.,1.] END
+            FROM generate_series(1,501) n
+        """,
+            (
+                501 if new_match else 1,
+                73.9 if new_match else 5,
+                501 if new_match else 1,
+            ),
+        )
+    i = client.post("/cases", headers=headers(), json=item).json()["id"]
+    assert process(fake(0.9))
+    candidate = client.get(f"/cases/{i}", headers=headers()).json()["candidate"]
+    assert candidate == (501 if new_match else 1)

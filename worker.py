@@ -1,4 +1,5 @@
 import time
+from math import cos, radians
 
 import psycopg
 import redis
@@ -22,11 +23,21 @@ def process(provider=classify):
         i = row["id"]
         try:
             prediction = provider(row["text"])
+            # Longitude degrees narrow near the poles. Include wrapped distances.
+            span = min(180, 0.0014 / max(1e-9, cos(radians(abs(row["lat"]) + 0.0014))))
             nearby = c.execute(
                 """SELECT id,lat,lon,embedding FROM cases WHERE sample=%s AND lat BETWEEN %s AND %s
+    AND least(abs(lon-%s),360-abs(lon-%s)) <= %s
     AND created>now()-interval '7 days' AND embedding IS NOT NULL AND status NOT IN ('Duplicate','Resolved')
-    ORDER BY id LIMIT 500""",
-                (row["sample"], row["lat"] - 0.0014, row["lat"] + 0.0014),
+    ORDER BY created DESC, id DESC LIMIT 500""",
+                (
+                    row["sample"],
+                    row["lat"] - 0.0014,
+                    row["lat"] + 0.0014,
+                    row["lon"],
+                    row["lon"],
+                    span,
+                ),
             ).fetchall()
             score, other = max(
                 ((match(row | prediction, b), b["id"]) for b in nearby),
