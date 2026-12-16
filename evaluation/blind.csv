@@ -1,0 +1,91 @@
+lang,text,category,urgency
+en,"Our kitchen taps smell of petrol today and two people have been vomiting since breakfast.",Water,High
+en,"The town supply pipe has burst under our basement flat and the rising water has trapped my father inside.",Water,High
+en,"We only get a trickle on the third floor during the morning supply hours.",Water,Routine
+en,"Could someone fix the handle on the drinking fountain by the tennis courts?",Water,Routine
+en,"The stopcock next to our water meter keeps dripping even when it's turned off.",Water,Routine
+en,"The tanker skipped the last six houses in Mill Lane again this week.",Water,Routine
+en,"Half the carriageway just gave way at the bend and cars are swerving into oncoming traffic.",Roads,High
+en,"A lorry has shed a load of steel rods across the flyover and a rider is pinned underneath.",Roads,High
+en,"The patch outside the tailor's has come loose again, leaving a shallow pothole.",Roads,Routine
+en,"There's a pile of paving stones blocking the dropped kerb at the library.",Roads,Routine
+en,"The lane behind the market still needs resurfacing after the trench work.",Roads,Routine
+en,"Can you trim the hedge that's taken over most of the public footpath?",Roads,Routine
+en,"A live cable is dangling at face height over the school gate and the children are coming out now.",Power,High
+en,"Flames are coming out of the transformer beside our building and spreading to the balconies.",Power,High
+en,"Every second lamp along the promenade has been dark for a month.",Power,Routine
+en,"Our electricity cuts out for five minutes most afternoons around tea time.",Power,Routine
+en,"The streetlights in Ash Grove stay on through the whole day.",Power,Routine
+en,"Low voltage in our block means the ceiling fans barely turn in the evening.",Power,Routine
+en,"A boy has fallen down an uncovered sewer shaft near the stadium and we can hear him calling.",Waste,High
+en,"A heap of discarded tyres is burning behind the nursery and the toddlers are struggling to breathe.",Waste,High
+en,"Monday's bin collection missed both sides of our cul-de-sac.",Waste,Routine
+en,"Silt has filled the rainwater channel along the edge of the park.",Waste,Routine
+en,"The recycling cage by the post office is full of cardboard again.",Waste,Routine
+en,"There's a persistent sewer smell coming from the inspection cover in our courtyard.",Waste,Routine
+en,"A pack of stray dogs is attacking a child on the playing field right now.",Other,High
+en,"The roof of the municipal hall just collapsed and several people are still inside.",Other,High
+en,"The clock on the town hall tower is almost an hour slow.",Other,Routine
+en,"Please correct the spelling of my daughter's surname on her birth certificate.",Other,Routine
+en,"The swings have been missing their seats since the park reopened.",Other,Routine
+en,"The banquet hall next door keeps playing loud music well past midnight.",Other,Routine
+hi,"नल से कीटनाशक जैसी गंध वाला पानी आया है, इसे पीकर मेरी बेटी बेहोश हो गई है।",Water,High
+hi,"बस्ती की पीने के पानी की टंकी में मरा हुआ बंदर दिखा है और अभी उसी से सबके घरों में पानी जा रहा है।",Water,High
+hi,"हमारे मोहल्ले में दो दिन से शाम को पानी नहीं आ रहा, सुबह की सप्लाई ठीक है।",Water,Routine
+hi,"चौपाल के हैंडपंप को बहुत देर चलाने पर भी आधी बाल्टी ही भरती है।",Water,Routine
+hi,"घर के बाहर पानी के कनेक्शन का जोड़ ढीला है, वहाँ हर वक्त बूंदें टपकती हैं।",Water,Routine
+hi,"प्याऊ में चार में से तीन टोंटियाँ घूमती रहती हैं, पानी बस एक से निकलता है।",Water,Routine
+hi,"पुल पर सड़क के बीचोंबीच गहरा गड्ढा हो गया है और अभी एक बाइक वाला उसमें गिरकर बेहोश पड़ा है।",Roads,High
+hi,"पहाड़ी से बड़े पत्थर गिरने के कारण पूरा रास्ता बंद है, दिल के दौरे के मरीज को ले जा रही एंबुलेंस फँसी है।",Roads,High
+hi,"सब्जी मंडी के सामने सड़क की ऊपरी परत उखड़कर बजरी फैल गई है।",Roads,Routine
+hi,"मकान बनवाने वालों ने फुटपाथ पर रेत डाल रखी है, पैदल निकलने की जगह नहीं बची।",Roads,Routine
+hi,"बस अड्डे के पीछे वाली गली की इंटरलॉकिंग ईंटें कई जगह बैठ गई हैं।",Roads,Routine
+hi,"पुरानी तहसील तक जाने वाली सड़क पर जगह जगह दरारें पड़ गई हैं, मरम्मत करवा दें।",Roads,Routine
+hi,"बारिश में बिजली का खंभा छूते ही एक आदमी को करंट लगा है, वह अभी भी खंभे से चिपका है।",Power,High
+hi,"झुग्गियों की छतों पर बिजली की तार टूटकर गिरी है और चिंगारियों से एक छत में आग लग गई है।",Power,High
+hi,"पार्क के अंदर की बत्तियाँ रात आठ बजे ही बुझ जाती हैं जबकि पार्क दस बजे तक खुला है।",Power,Routine
+hi,"हमारी लाइन का एक फेज सुबह से बंद है, पड़ोस के आधे घरों में बिजली है।",Power,Routine
+hi,"मंदिर के पास वाली हाई मास्ट लाइट लगातार झपकती रहती है।",Power,Routine
+hi,"पिछले हफ्ते से रोज रात में चार पाँच बार बिजली आती जाती है।",Power,Routine
+hi,"सीवर की सफाई करने नीचे उतरे दो मजदूर गैस से बेहोश हो गए हैं, दोनों अभी अंदर हैं।",Waste,High
+hi,"अस्पताल का खून लगा कचरा आंगनवाड़ी में फेंका गया है, अभी दो बच्चों को उसमें पड़ी सुइयाँ चुभ गई हैं।",Waste,High
+hi,"कचरे वाली गाड़ी हमारी कॉलोनी के आखिरी मोड़ तक नहीं आती।",Waste,Routine
+hi,"नाली की सफाई के बाद निकाली हुई गाद दरवाजे के आगे ही छोड़ गए हैं।",Waste,Routine
+hi,"मछली बाजार में कूड़ेदान का ढक्कन गायब है और रोज जानवर कूड़ा फैला देते हैं।",Waste,Routine
+hi,"पत्ते भर जाने से बरसाती नाले का मुहाना बंद हो गया है, अगले हफ्ते तक साफ करवा दें।",Waste,Routine
+hi,"नगर निगम के स्कूल की दीवार अभी गिरी है, मलबे के नीचे से बच्चों की आवाजें आ रही हैं।",Other,High
+hi,"मेले में मधुमक्खियों का झुंड लोगों पर टूट पड़ा है, एक महिला की सांस फूल रही है।",Other,High
+hi,"संपत्ति कर जमा कर चुका हूँ फिर भी पोर्टल पर बकाया दिख रहा है।",Other,Routine
+hi,"वार्ड के सामुदायिक केंद्र की बुकिंग रद्द किए महीने भर हो गया, जमानत राशि वापस नहीं मिली।",Other,Routine
+hi,"बगीचे की बेंचों से लकड़ी की पट्टियाँ गायब हैं, बैठने में दिक्कत होती है।",Other,Routine
+hi,"पास की आटा चक्की रात भर चलती है, शोर से नींद नहीं आती।",Other,Routine
+mr,"आमच्या चाळीत नळाचं पाणी प्यायल्यापासून सात जणांना उलट्या आणि जुलाब सुरू झालेत, दोघांची तब्येत खूप बिघडली आहे.",Water,High
+mr,"पिण्याच्या पाण्याच्या उंच टाकीचा एक खांब तुटलाय आणि टाकी शेजारच्या राहत्या घरांवर कलतेय.",Water,High
+mr,"गेल्या आठवड्यापासून आमच्या पेठेत पाणी जेमतेम पंधरा मिनिटं येतं, हंडेही भरून होत नाहीत.",Water,Routine
+mr,"वेशीजवळचा सार्वजनिक नळ बंदच होत नाही त्यामुळे रात्रभर पाणी वाया जातं.",Water,Routine
+mr,"नवीन जलवाहिनी टाकल्यापासून बोळातल्या शेवटच्या तीन घरांचा पाणीपुरवठा बंद आहे.",Water,Routine
+mr,"आमच्या भागात येणाऱ्या पाण्याच्या टँकरचा झडपेजवळचा पाईप गळतोय, तो बदलून द्यावा.",Water,Routine
+mr,"घाटात वळणावर रस्ता खचला असून प्रवाशांनी भरलेली बस कड्यावर अडकली आहे, कधीही खाली कोसळेल.",Roads,High
+mr,"भरधाव गाड्या येत असलेल्या भुयारी मार्गात आडवं झाड पडलंय, आताच दोन दुचाकी धडकल्या आणि एक जण गंभीर जखमी झालाय.",Roads,High
+mr,"गणपती मंदिराच्या मागच्या रस्त्यावर डांबर निघून खडी वर आली आहे.",Roads,Routine
+mr,"दुकानदारांनी फूटपाथवर फळांचे खोके रचल्यामुळे तिथून चालता येत नाही.",Roads,Routine
+mr,"सोसायटीच्या प्रवेशद्वारापाशी केबलसाठी खोदलेला चर अजून नीट बुजवलेला नाही.",Roads,Routine
+mr,"आठवडी बाजाराकडे जाणाऱ्या रस्त्याच्या दोन्ही कडा पावसात वाहून गेल्या आहेत, डागडुजी करावी.",Roads,Routine
+mr,"वीज वितरणाच्या उघड्या पेटीतून ठिणग्या उडतायत आणि बाजूच्या टपरीतल्या माणसाच्या कपड्यांनी पेट घेतलाय.",Power,High
+mr,"मैदानात वीजेची तार तुटून पडली आहे, चेंडू आणायला गेलेल्या मुलाला विजेचा धक्का बसून तो बेशुद्ध झालाय.",Power,High
+mr,"आमच्या वाडीत संध्याकाळी दिवे इतके मंद लागतात की मुलांना अभ्यास करता येत नाही, वीजदाब तपासावा.",Power,Routine
+mr,"नदीकाठच्या चालण्याच्या मार्गावरचे दिवे सूर्य उगवल्यावर लागतात आणि दुपारी बंद होतात.",Power,Routine
+mr,"परवा वीज मीटर बदलल्यापासून फक्त आमच्याच घरात वीज येत नाही.",Power,Routine
+mr,"गल्लीतला पथदिवा दुरुस्त करून आठवडाही झाला नाही तोच परत बंद पडलाय.",Power,Routine
+mr,"उघड्या गटारात लहान मुलगी वाहून गेलीय, पुढच्या जाळीजवळ तिचा हात दिसतोय.",Waste,High
+mr,"कचरा डेपोला लागलेल्या आगीचा धूर दवाखान्यात शिरलाय आणि रुग्णांना श्वास घेता येत नाहीये.",Waste,High
+mr,"ओला कचरा उचलायला घंटागाडी तीन दिवस आली नाही, सगळ्यांच्या बादल्या भरल्या आहेत.",Waste,Routine
+mr,"नाल्याच्या जाळीत प्लास्टिकच्या पिशव्या अडकल्याने पावसाचं पाणी तिथेच साचतं.",Waste,Routine
+mr,"आमच्या इमारतीमागच्या गटाराची सफाई बरेच महिने झाली नाही, फार दुर्गंधी येते.",Waste,Routine
+mr,"लग्न कार्यालयातलं उरलेलं अन्न रोज मोकळ्या जागेत टाकतात, तो ढीग उचलून न्यावा.",Waste,Routine
+mr,"पालिकेच्या जलतरण तलावात एक मुलगा बुडतोय आणि काठावर जीवरक्षक दिसत नाही.",Other,High
+mr,"वाचनालयाच्या जिन्याला आग लागली आहे, वरच्या मजल्यावर विद्यार्थी अडकले आहेत.",Other,High
+mr,"जन्म दाखल्यासाठी अर्ज करून महिना झाला तरी प्रत मिळालेली नाही.",Other,Routine
+mr,"उद्यानातलं गवत गुडघ्याएवढं वाढलंय, माळ्याला पाठवून कापून घ्यावं.",Other,Routine
+mr,"लगतच्या मंगल कार्यालयात रात्री उशिरापर्यंत मोठ्या आवाजात गाणी लावतात.",Other,Routine
+mr,"घरपट्टीच्या पावतीवर घर क्रमांक चुकीचा छापला आहे, कृपया दुरुस्ती करावी.",Other,Routine

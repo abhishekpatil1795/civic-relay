@@ -45,6 +45,10 @@ These are internal staff roles. Tokens stay in browser memory until reload. Ever
 
 ## Measured results
 
+**[Blind comparison on 90 independently written synthetic reports](evaluation/README.md)** · MiniLM 70.0% versus character prototypes 58.9% category accuracy. Both missed 20 of 36 urgent cases. Keep human review in place for every incoming report.
+
+### Original demonstration fixture
+
 [36 synthetic reports](samples.csv) cover 12 incidents, each written in three languages. Each language has five high-urgency reports. Scores include every prediction before review.
 
 | Language | Local category | Keyword category | Local urgency | Keyword urgency |

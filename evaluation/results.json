@@ -1,0 +1,52 @@
+{
+  "current": {
+    "warmup_ms": 3.67,
+    "en": {
+      "n": 30,
+      "category_correct": 16,
+      "urgency_correct": 20,
+      "missed_high": 10,
+      "review_without_duplicates": 28
+    },
+    "hi": {
+      "n": 30,
+      "category_correct": 20,
+      "urgency_correct": 26,
+      "missed_high": 4,
+      "review_without_duplicates": 29
+    },
+    "mr": {
+      "n": 30,
+      "category_correct": 17,
+      "urgency_correct": 24,
+      "missed_high": 6,
+      "review_without_duplicates": 27
+    },
+    "median_ms": 1.524
+  },
+  "minilm": {
+    "warmup_ms": 20841.55,
+    "en": {
+      "n": 30,
+      "category_correct": 23,
+      "urgency_correct": 20,
+      "missed_high": 10,
+      "review_without_duplicates": 28
+    },
+    "hi": {
+      "n": 30,
+      "category_correct": 20,
+      "urgency_correct": 26,
+      "missed_high": 4,
+      "review_without_duplicates": 26
+    },
+    "mr": {
+      "n": 30,
+      "category_correct": 20,
+      "urgency_correct": 24,
+      "missed_high": 6,
+      "review_without_duplicates": 24
+    },
+    "median_ms": 26.118
+  }
+}

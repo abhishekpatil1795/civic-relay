@@ -1,3 +1,4 @@
+import os
 import time
 from math import cos, radians
 
@@ -83,10 +84,14 @@ def process(provider=classify):
 
 
 def run():
+    provider = classify
+    if os.getenv("CATEGORY_MODEL") == "minilm":
+        from semantic import classify as provider, encoder
+        encoder()
     init()
     while True:
         try:
-            if not process():
+            if not process(provider):
                 cache.blpop("relay:wake", timeout=1)
         except (redis.RedisError, psycopg.Error) as e:
             log("dependency_error", kind=type(e).__name__)

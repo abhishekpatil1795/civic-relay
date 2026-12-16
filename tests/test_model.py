@@ -80,3 +80,28 @@ def test_routine_context(text):
 )
 def test_separate_emergency(text):
     assert classify(text)["urgency"] == "High"
+
+
+def test_semantic_classifier(monkeypatch):
+    from unittest.mock import Mock
+    import semantic
+
+    text = "Person unconscious by the bus stop"
+    provider = Mock(
+        return_value={
+            "Water": 0.28,
+            "Roads": 0.83,
+            "Power": 0.12,
+            "Waste": 0.09,
+            "Other": 0.21,
+        }
+    )
+    monkeypatch.setattr(semantic, "scores", provider)
+    prediction = semantic.classify(text)
+    assert prediction["category"] == "Roads"
+    assert prediction["urgency"] == "High"
+    assert prediction["embedding"] == classify(text)["embedding"]
+    provider.return_value = {"Roads": 0.51, "Waste": 0.50}
+    assert semantic.classify(text)["confidence"] < 0.55
+    provider.return_value = {"Roads": 0.12, "Water": 0.10}
+    assert semantic.classify(text)["category"] == "Other"
