@@ -54,6 +54,22 @@ def main():
         signal.signal(sig, lambda *_: stop.set())
     children = {}
     try:
+        if os.environ["REDIS_URL"] == "redis://127.0.0.1:6379/0":
+            children["redis"] = subprocess.Popen(
+                [
+                    "redis-server",
+                    "--bind",
+                    "127.0.0.1",
+                    "--dir",
+                    "/tmp",
+                    "--save",
+                    "",
+                    "--appendonly",
+                    "no",
+                    "--maxmemory",
+                    "16mb",
+                ]
+            )
         children["worker"] = subprocess.Popen([sys.executable, "worker.py"])
         children["api"] = subprocess.Popen(
             [

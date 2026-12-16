@@ -14,21 +14,13 @@ services:
           name: civic-relay-db
           property: connectionString
       - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: civic-relay-cache
-          property: connectionString
+        value: redis://127.0.0.1:6379/0
       - key: REPORTER_TOKEN
         generateValue: true
       - key: REVIEWER_TOKEN
         generateValue: true
       - key: AUDITOR_TOKEN
         generateValue: true
-  - type: keyvalue
-    name: civic-relay-cache
-    region: singapore
-    plan: free
-    ipAllowList: []
 databases:
   - name: civic-relay-db
     plan: free

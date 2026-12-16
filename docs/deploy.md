@@ -47,6 +47,6 @@ Compose builds the two URLs from DB_PASSWORD and CACHE_PASSWORD. BASE_URL overri
 
 ## Render free demo
 
-The root [Blueprint](../render.yaml) uses a single Docker web instance in Singapore. The supervisor runs both the API and worker and exits if either process fails. Free web instances sleep after 15 idle minutes. Jobs resume on wake. Render Postgres expires after 30 days on the free plan. Export any required data before expiry. The Key Value and PostgreSQL connections use the private network.
+The root [Blueprint](../render.yaml) uses a single Docker web instance in Singapore. The supervisor runs both the API and worker and exits if either process fails. Free web instances sleep after 15 idle minutes. Jobs resume on wake. Render Postgres expires after 30 days on the free plan. Export any required data before expiry. PostgreSQL uses the private network. Redis runs inside the web container on loopback, with a 16 MB limit and no disk persistence. It holds only wake signals.
 
 With SEED_DEMO enabled, the first launch on an empty database submits twelve synthetic reports through the authenticated API and logs their processing status. Sign in with the appropriate generated token from the web service’s Environment tab in Render. Keep tokens private. Use synthetic data only.
